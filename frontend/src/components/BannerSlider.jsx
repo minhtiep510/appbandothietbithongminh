@@ -11,7 +11,6 @@ const resolveBannerImg = (url) => {
 export default function BannerSlider({ mode = 'slider', intervalMs = 3000 }) {
   const [banners, setBanners] = useState([]);
   const [current, setCurrent] = useState(0);
-  const [subStep, setSubStep] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const navigate = useNavigate();
 
@@ -22,7 +21,6 @@ export default function BannerSlider({ mode = 'slider', intervalMs = 3000 }) {
         const data = Array.isArray(res.data) ? res.data : [];
         setBanners(data);
         setCurrent(0);
-        setSubStep(0);
       })
       .catch(() => setBanners([]));
   }, []);
@@ -39,23 +37,22 @@ export default function BannerSlider({ mode = 'slider', intervalMs = 3000 }) {
     setCurrent((prev) => (prev - 1 + len) % len);
   }, [len]);
 
-  // Tự động chạy chuyển banner chính liên tục mỗi 3 giây (cả chế độ Grid & Slider)
+  // Tự động trượt đồng bộ cả 3 banner mỗi 3 giây (không bị dừng trên cảm ứng điện thoại)
   useEffect(() => {
     if (len <= 1 || isPaused) return;
     const timer = setInterval(next, intervalMs);
     return () => clearInterval(timer);
   }, [len, isPaused, next, intervalMs]);
 
-  // 2 banner nhỏ bên dưới trong chế độ Grid cũng tự động xoay vòng liên tục lệch nhịp
-  useEffect(() => {
-    if (mode !== 'grid' || len <= 2 || isPaused) return;
-    const subTimer = setInterval(() => {
-      setSubStep((prevStep) => (prevStep + 1) % len);
-    }, intervalMs + 800);
-    return () => clearInterval(subTimer);
-  }, [mode, len, isPaused, intervalMs]);
-
   if (len === 0) return null;
+
+  const handlePointerEnter = (e) => {
+    if (e.pointerType === 'mouse') setIsPaused(true);
+  };
+
+  const handlePointerLeave = (e) => {
+    if (e.pointerType === 'mouse') setIsPaused(false);
+  };
 
   const handleClick = (banner) => {
     if (banner?.linkUrl) {
@@ -67,18 +64,16 @@ export default function BannerSlider({ mode = 'slider', intervalMs = 3000 }) {
     }
   };
 
-  // ── GRID MODE (TRANG CHỦ): 1 Banner lớn trượt tự động + 2 Banner phụ xoay vòng mượt ──
+  // ── GRID MODE (TRANG CHỦ): Cả 3 banner (1 lớn + 2 phụ) đều tự động trượt mượt đồng bộ ──
   if (mode === 'grid') {
-    const sub1Index = len > 1 ? (subStep + 1) % len : null;
-    const sub2Index = len > 2 ? (subStep + 2) % len : null;
-    const sub1 = sub1Index !== null ? banners[sub1Index] : null;
-    const sub2 = sub2Index !== null ? banners[sub2Index] : null;
+    const sub1Index = len > 1 ? (current + 1) % len : 0;
+    const sub2Index = len > 2 ? (current + 2) % len : 0;
 
     return (
       <div
         className="banner-grid-layout"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
+        onPointerEnter={handlePointerEnter}
+        onPointerLeave={handlePointerLeave}
       >
         {/* Banner lớn trên cùng: Trượt ngang mượt liên tục kèm nút & chấm điều hướng */}
         <div className="banner-grid-main">
@@ -141,35 +136,52 @@ export default function BannerSlider({ mode = 'slider', intervalMs = 3000 }) {
           )}
         </div>
 
-        {/* 2 Banner phụ bên dưới: Tự động đổi ảnh kèm hiệu ứng chuyển mượt */}
-        {(sub1 || sub2) && (
+        {/* 2 Banner phụ bên dưới: Tự động trượt ngang mượt đồng bộ cùng banner chính */}
+        {len > 1 && (
           <div className="banner-grid-subs">
-            {sub1 && (
+            <div className="banner-grid-sub">
               <div
-                key={`sub1-${sub1.id}`}
-                className={`banner-grid-sub banner-fade-anim ${sub1.linkUrl ? 'clickable' : ''}`}
-                onClick={() => handleClick(sub1)}
+                className="banner-track banner-sub-track"
+                style={{ transform: `translateX(-${sub1Index * 100}%)` }}
               >
-                <img src={resolveBannerImg(sub1.imageUrl)} alt={sub1.title} />
-                {sub1.title && (
-                  <div className="banner-overlay banner-overlay-sub">
-                    <h2 className="banner-slide-title banner-sub-title">{sub1.title}</h2>
+                {banners.map((banner) => (
+                  <div
+                    key={`sub1-${banner.id}`}
+                    className={`banner-sub-slide ${banner.linkUrl ? 'clickable' : ''}`}
+                    onClick={() => handleClick(banner)}
+                  >
+                    <img src={resolveBannerImg(banner.imageUrl)} alt={banner.title} />
+                    {banner.title && (
+                      <div className="banner-overlay banner-overlay-sub">
+                        <h2 className="banner-slide-title banner-sub-title">{banner.title}</h2>
+                      </div>
+                    )}
                   </div>
-                )}
+                ))}
               </div>
-            )}
-            {sub2 && (
-              <div
-                key={`sub2-${sub2.id}`}
-                className={`banner-grid-sub banner-fade-anim ${sub2.linkUrl ? 'clickable' : ''}`}
-                onClick={() => handleClick(sub2)}
-              >
-                <img src={resolveBannerImg(sub2.imageUrl)} alt={sub2.title} />
-                {sub2.title && (
-                  <div className="banner-overlay banner-overlay-sub">
-                    <h2 className="banner-slide-title banner-sub-title">{sub2.title}</h2>
-                  </div>
-                )}
+            </div>
+
+            {len > 2 && (
+              <div className="banner-grid-sub">
+                <div
+                  className="banner-track banner-sub-track"
+                  style={{ transform: `translateX(-${sub2Index * 100}%)` }}
+                >
+                  {banners.map((banner) => (
+                    <div
+                      key={`sub2-${banner.id}`}
+                      className={`banner-sub-slide ${banner.linkUrl ? 'clickable' : ''}`}
+                      onClick={() => handleClick(banner)}
+                    >
+                      <img src={resolveBannerImg(banner.imageUrl)} alt={banner.title} />
+                      {banner.title && (
+                        <div className="banner-overlay banner-overlay-sub">
+                          <h2 className="banner-slide-title banner-sub-title">{banner.title}</h2>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
@@ -182,8 +194,8 @@ export default function BannerSlider({ mode = 'slider', intervalMs = 3000 }) {
   return (
     <div
       className="banner-slider"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
     >
       <div
         className="banner-track"
