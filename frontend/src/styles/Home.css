@@ -1,0 +1,1002 @@
+/* ==========================================================================
+   Apple Store Clone - Home Styles
+   ========================================================================== */
+
+body {
+  background-color: #f5f5f7;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #1d1d1f;
+}
+
+.cps-home {
+  padding-bottom: 60px;
+  background-color: #f5f5f7;
+}
+
+/* Category Navigation Bar (replaces left menu) */
+.cps-home-menu {
+  display: flex;
+  justify-content: center;
+  background: white;
+  padding: 20px 0;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  border-bottom: 1px solid #e5e5ea;
+}
+
+.cps-menu-list {
+  display: flex;
+  gap: 40px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.cps-menu-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #1d1d1f;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.cps-menu-item:hover {
+  color: #0066cc;
+}
+
+.cps-menu-item svg {
+  color: #1d1d1f;
+  stroke-width: 1.5;
+  width: 32px;
+  height: 32px;
+}
+
+/* Top Banner Section */
+.cps-banner-section {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 50px;
+}
+
+.cps-main-slider {
+  position: relative;
+  width: 100%;
+  height: 500px;
+  background: #000;
+  border-radius: 0; /* Edge to edge feeling */
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cps-slider-image {
+  flex: 1;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.cps-slider-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.8;
+}
+
+.cps-slider-text-overlay {
+  position: absolute;
+  top: 60px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  z-index: 2;
+  color: white;
+}
+
+.cps-slider-text-overlay h1 {
+  font-size: 3.5rem;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.cps-slider-text-overlay p {
+  font-size: 1.5rem;
+  margin: 10px 0 0;
+}
+
+.cps-right-banners {
+  display: none; /* Hide right banners in minimalist design */
+}
+
+/* Product Blocks */
+.cps-block-products {
+  margin-bottom: 60px;
+  padding: 0 20px;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.cps-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 30px;
+}
+
+.cps-block-title {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: #1d1d1f;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+/* Minimalist Product Grid */
+.cps-product-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+}
+
+.cps-product-card {
+  background: white;
+  border-radius: 18px;
+  padding: 25px 20px;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+  transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.3s;
+  position: relative;
+  align-items: center;
+}
+
+.cps-product-card:hover {
+  box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+  transform: scale(1.02);
+}
+
+.cps-product-image {
+  width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cps-product-image img {
+  max-width: 160px;
+  max-height: 160px;
+  object-fit: contain;
+}
+
+.cps-product-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-grow: 1;
+  text-align: center;
+  width: 100%;
+}
+
+.cps-product-name {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #1d1d1f;
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+
+.cps-product-price-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+}
+
+.cps-price-special {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: #1d1d1f; /* Black price instead of red */
+}
+
+.cps-price-old {
+  display: none; /* Hide old prices for a cleaner look */
+}
+
+.cps-product-rating {
+  display: none; /* Hide ratings for minimalist look */
+}
+
+/* Remove fake tags and badges */
+.cps-card-badge, .cps-fake-tags, .cps-delivery-tag {
+  display: none !important;
+}
+
+/* Skeleton */
+.cps-skeleton-card {
+  background: #e5e5ea;
+  height: 350px;
+  border-radius: 18px;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+
+/* Carousel / Horizontal Scroll */
+.cps-carousel-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cps-carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #e5e5ea;
+  color: #1d1d1f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: all 0.2s ease;
+}
+
+.cps-carousel-btn:hover {
+  background: #ffffff;
+  transform: translateY(-50%) scale(1.05);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+}
+
+.cps-carousel-prev {
+  left: -15px;
+}
+
+.cps-carousel-next {
+  right: -15px;
+}
+
+.cps-product-carousel {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  padding-bottom: 30px;
+  padding-top: 10px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+}
+
+.cps-product-carousel::-webkit-scrollbar {
+  height: 0px; 
+}
+
+.cps-product-carousel .cps-product-card {
+  min-width: 260px;
+  max-width: 260px;
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+/* New Arrivals Tabbed Block */
+.cps-new-arrivals-block {
+  background: transparent;
+  padding: 0;
+  margin-top: 40px;
+  box-shadow: none;
+}
+
+.cps-new-arrivals-tabs {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.cps-na-tab {
+  color: #1d1d1f;
+  font-weight: 700;
+  font-size: 2.2rem;
+  letter-spacing: -0.015em;
+  padding: 10px;
+  text-align: center;
+  background: none;
+}
+
+.cps-na-tab.active {
+  background: none;
+  color: #1d1d1f;
+}
+
+.cps-na-tab-active-img {
+  font-size: 2.2rem;
+  font-weight: 700;
+}
+
+.cps-new-arrivals-content {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+.cps-na-subtabs {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+}
+
+.cps-na-subtab {
+  background: white;
+  border: 1px solid #d2d2d7;
+  color: #1d1d1f;
+  padding: 8px 16px;
+  border-radius: 980px; /* Pill shape */
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cps-na-subtab.active, .cps-na-subtab:hover {
+  background: #1d1d1f;
+  color: white;
+  border-color: #1d1d1f;
+}
+
+/* Category Tabs on Home */
+.home-category-tabs {
+  max-width: 1200px;
+  margin: 0 auto 20px auto;
+  padding: 0 20px;
+}
+
+.home-category-header {
+  margin-bottom: 16px;
+}
+
+.home-category-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1d1d1f;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+.home-category-list {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.home-cat-tab {
+  padding: 8px 20px;
+  border-radius: 980px;
+  border: 1.5px solid #d2d2d7;
+  background: white;
+  color: #1d1d1f;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.home-cat-tab:hover {
+  border-color: #1d1d1f;
+}
+
+.home-cat-tab.active {
+  background: #1d1d1f;
+  color: white;
+  border-color: #1d1d1f;
+}
+
+/* Pagination */
+.home-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 32px;
+}
+
+.home-page-btn {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1.5px solid #d2d2d7;
+  background: white;
+  color: #1d1d1f;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-page-btn:hover:not(:disabled) {
+  border-color: #1d1d1f;
+}
+
+.home-page-btn.active {
+  background: #1d1d1f;
+  color: white;
+  border-color: #1d1d1f;
+}
+
+.home-page-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Services Section */
+.cps-services-section {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-top: 60px;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 20px;
+}
+
+.cps-service-item {
+  background: white;
+  padding: 30px 20px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 15px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+}
+
+.cps-service-item:hover {
+  transform: none; /* Removed hover jump */
+}
+
+.cps-service-item svg {
+  color: #1d1d1f; /* Black icons */
+}
+
+.cps-service-text h4 {
+  margin: 0 0 5px 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1d1d1f;
+}
+
+.cps-service-text p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #86868b;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .cps-product-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .cps-product-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .cps-services-section {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .cps-slider-text-overlay h1 {
+    font-size: 2.5rem;
+  }
+}
+
+/* ==========================================================================
+   Apple Hero Carousel Styles (Thế hệ mới nhất)
+   ========================================================================== */
+
+.apple-new-arrivals-block {
+  margin-top: 60px;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 20px;
+}
+
+.apple-new-title {
+  font-size: 2.5rem;
+  font-weight: 500;
+  margin-bottom: 20px;
+  letter-spacing: -0.015em;
+  color: #1d1d1f;
+}
+
+.apple-hero-carousel {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  padding: 10px 5px 30px;
+  scrollbar-width: none;
+}
+.apple-hero-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.apple-hero-card {
+  flex: 0 0 320px;
+  height: 420px;
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  position: relative;
+}
+
+.apple-hero-card:hover {
+  transform: scale(1.02);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+}
+
+.apple-hero-card.dark {
+  background-color: #000000;
+  color: #f5f5f7;
+}
+
+.apple-hero-card.light {
+  background-color: #ffffff;
+  color: #1d1d1f;
+  border: 1px solid #f0f0f0;
+}
+
+.apple-hero-info {
+  padding: 30px 30px 10px;
+  z-index: 2;
+}
+
+.apple-hero-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #bf4800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.apple-hero-card.dark .apple-hero-label {
+  color: #ff9f0a;
+}
+
+.apple-hero-name {
+  font-size: 1.7rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.apple-hero-desc {
+  font-size: 0.95rem;
+  font-weight: 500;
+  margin-bottom: 12px;
+  opacity: 0.8;
+}
+
+.apple-hero-price {
+  font-size: 0.9rem;
+  opacity: 0.7;
+}
+
+.apple-hero-image-wrap {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.apple-hero-image {
+  width: 90%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  transform: translateY(10px);
+}
+
+/* ==========================================================================
+   Premium Animations & Overrides
+   ========================================================================== */
+
+.animate-on-scroll {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
+              transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.animate-fade-in-up {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Premium Hero Section */
+.premium-hero {
+  position: relative;
+  height: 600px;
+  background-color: #000;
+  border-radius: 24px;
+  margin: 0 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+}
+
+.premium-hero-content {
+  position: absolute;
+  top: 80px;
+  z-index: 2;
+  text-align: center;
+  color: #f5f5f7;
+  max-width: 800px;
+}
+
+.hero-title {
+  font-size: 4.5rem;
+  font-weight: 700;
+  margin: 0 0 10px;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, #fff 0%, #a1a1a6 100%);
+ 
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-subtitle {
+  font-size: 1.5rem;
+  font-weight: 400;
+  margin: 0 0 30px;
+  color: #a1a1a6;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+}
+
+.btn-primary {
+  background: #f5f5f7;
+  color: #1d1d1f;
+  padding: 12px 24px;
+  border-radius: 980px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1.1rem;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.btn-primary:hover {
+  background: #ffffff;
+  transform: scale(1.05);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: #f5f5f7;
+  padding: 12px 24px;
+  border-radius: 980px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1.1rem;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.2s, background 0.2s;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.05);
+}
+
+.premium-hero-image-wrap {
+  position: absolute;
+  bottom: -50px;
+  width: 100%;
+  height: 70%;
+  display: flex;
+  justify-content: center;
+  z-index: 1;
+}
+
+.hero-img-scale {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  animation: scale-up 10s ease infinite alternate;
+}
+
+@keyframes scale-up {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.05); }
+}
+
+/* Bento Box Grid */
+.cps-bento-section {
+  max-width: 1200px;
+  margin: 0 auto 60px;
+  padding: 0 20px;
+}
+
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 250px;
+  gap: 20px;
+}
+
+.bento-box {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  text-decoration: none;
+  background-color: #f5f5f7;
+  transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.3s;
+}
+
+.bento-box:hover {
+  transform: scale(1.02);
+  box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+  z-index: 10;
+}
+
+.bento-large {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.bento-medium {
+  grid-column: span 2;
+  grid-row: span 1;
+}
+
+/* ==========================================================================
+   Apple Product Card (Shared with CategoryProducts)
+   ========================================================================== */
+.cps-product-grid .cps-product-card-new {
+  background: white;
+  border-radius: 20px;
+  padding: 32px 24px 24px;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+  transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.cps-product-grid .cps-product-card-new:hover {
+  box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+  transform: scale(1.01);
+}
+
+.cps-product-grid .cps-card-header {
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.cps-product-grid .cps-product-title {
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #1d1d1f;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.cps-product-grid .cps-card-image-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  flex-grow: 1;
+}
+
+.cps-product-grid .cps-card-image-wrapper img {
+  max-width: 85%;
+  max-height: 85%;
+  object-fit: contain;
+  transition: transform 0.3s ease;
+}
+
+.cps-product-grid .cps-product-card-new:hover .cps-card-image-wrapper img {
+  transform: scale(1.03);
+}
+
+.cps-product-grid .cps-learn-more {
+  position: absolute;
+  bottom: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(8px);
+  padding: 8px 16px;
+  border-radius: 99px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #1d1d1f;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.cps-product-grid .cps-product-card-new:hover .cps-learn-more {
+  opacity: 1;
+  transform: translate(-50%, -5px);
+}
+
+.cps-product-grid .cps-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 15px;
+}
+
+.cps-product-grid .cps-price-text {
+  font-size: 0.9rem;
+  color: #515154;
+  font-weight: 500;
+  line-height: 1.4;
+  max-width: 60%;
+  text-align: left;
+}
+
+.cps-product-grid .cps-buy-btn {
+  border-radius: 99px;
+  padding: 6px 18px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background-color: #0071e3;
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cps-product-grid .cps-buy-btn:hover {
+  background-color: #0077ed;
+}
+
+.bento-small {
+  grid-column: span 1;
+  grid-row: span 1;
+}
+
+.bento-content {
+  position: absolute;
+  top: 30px;
+  left: 30px;
+  z-index: 2;
+  max-width: 80%;
+}
+
+.bento-content h3 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 0 0 5px;
+  letter-spacing: -0.015em;
+}
+
+.bento-large .bento-content h3 {
+  font-size: 2.5rem;
+}
+
+.bento-content p {
+  font-size: 1rem;
+  margin: 0;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.dark-text { color: #1d1d1f; }
+.light-text { color: #f5f5f7; }
+
+.bento-box img {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  transition: transform 0.5s ease;
+}
+
+.bento-box:hover img {
+  transform: scale(1.03);
+}
+
+.bento-macbook img { object-position: center center; }
+.bento-watch img { object-position: right center; background: #000; }
+.bento-ipad img { object-position: center bottom; background: #fdfdfd; }
+.bento-airpods img { object-position: center center; background: #000; }
+
+/* Dark Mode Section for New Arrivals */
+.dark-mode-section {
+  background-color: #000;
+  padding: 60px 20px;
+  border-radius: 24px;
+  margin: 60px auto;
+  max-width: 1200px;
+}
+
+/* Update original apple-hero-card for dark mode */
+.dark-mode-section .apple-hero-card.light {
+  background-color: #1c1c1e;
+  color: #f5f5f7;
+  border-color: #333;
+}
+.dark-mode-section .apple-hero-card.dark {
+  background-color: #2c2c2e;
+}
+
+/* Responsive Overrides */
+@media (max-width: 1024px) {
+  .bento-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .bento-large, .bento-medium, .bento-small {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 768px) {
+  .premium-hero {
+    height: 500px;
+  }
+  .hero-title {
+    font-size: 3rem;
+  }
+}

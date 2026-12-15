@@ -1,0 +1,405 @@
+/* ==========================================================================
+   Samsung Clone - Product Detail Styles
+   ========================================================================== */
+
+  .cps-product-detail-page {
+    background-color: #ffffff;
+    font-family: 'Inter', "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1d1d1f;
+    padding: 16px 20px 60px;
+    border-radius: 16px;
+    margin-top: 16px;
+    margin-bottom: 40px;
+  }
+
+  .cps-product-detail-page .cps-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: #6b7280;
+    margin-bottom: 18px;
+  }
+
+  .cps-product-detail-page .cps-breadcrumb span:first-child {
+    cursor: pointer;
+  }
+
+  .cps-product-detail-page .cps-breadcrumb span:first-child:hover {
+    color: var(--cps-red, #d70018);
+  }
+
+  .cps-product-detail-page .cps-breadcrumb span.active {
+    color: #111827;
+    font-weight: 600;
+  }
+
+  /* Main Split Layout */
+  .cps-detail-main {
+    display: flex;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 12px;
+    position: relative;
+    align-items: flex-start;
+    gap: 36px;
+  }
+
+  .cps-detail-left {
+    flex: 5.5;
+    min-width: 0;
+    position: sticky;
+    top: 84px;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cps-main-image-box {
+    background: #f8f9fa;
+    border: 1px solid #f1f5f9;
+    border-radius: 16px;
+    width: 100%;
+    height: 420px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+  }
+
+  .cps-main-image-box img {
+    max-width: 100%;
+    max-height: 370px;
+    object-fit: contain;
+  }
+  
+  /* Thumbnails */
+  .cps-image-thumbnails {
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+    justify-content: center;
+  }
+  
+  .cps-image-thumbnails div {
+    width: 70px !important;
+    height: 70px !important;
+    border-radius: 4px !important;
+    transition: all 0.2s;
+  }
+  
+  .cps-image-thumbnails div:hover {
+    border-color: #000 !important;
+  }
+  
+  .cps-detail-right {
+    flex: 4.5;
+    min-width: 0;
+    padding-left: 28px;
+    padding-bottom: 0;
+    border-left: 1px solid #eeeeee;
+  }
+
+  /* SKU Badge & Policy Box below image */
+  .cps-sku-tag {
+    align-self: center;
+    margin-top: 14px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+
+  .cps-policy-box {
+    margin-top: 18px;
+    padding: 16px 20px;
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .cps-policy-box .policy-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.93rem;
+    line-height: 1.45;
+    color: #374151;
+  }
+
+  .cps-policy-box .policy-item svg {
+    flex-shrink: 0;
+  }
+  
+  /* Title inside right column */
+  .cps-detail-title-right {
+    font-size: 2.8rem;
+    font-weight: 700;
+    color: #000000;
+    margin-bottom: 30px;
+    line-height: 1.1;
+  }
+  
+  /* Section Headers */
+  .cps-variant-label {
+    font-weight: 700;
+    font-size: 1.4rem;
+    color: #000000;
+    margin-top: 40px;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #000000;
+  }
+  
+  /* Variants Grid */
+  .cps-variants-section {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .cps-variants-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  
+  .cps-variant-btn {
+    background: #ffffff;
+    border: 1px solid #dcdcdc;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .cps-variant-btn:hover:not(.disabled) {
+    border-color: #000000;
+  }
+  
+  .cps-variant-btn.active {
+    border: 2px solid #2189ff;
+    background: #ffffff;
+    padding: 19px;
+    box-shadow: none;
+  }
+  
+  .cps-variant-btn.disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    background: #fafafa;
+  }
+  
+  .variant-name {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #000000;
+  }
+  
+  .variant-price {
+    font-size: 1.05rem;
+    color: #555555;
+    font-weight: 500;
+  }
+  
+  /* Color Swatches */
+  .color-swatches-grid {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+  }
+  
+  .color-swatch-wrapper {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  
+  .color-swatch-wrapper.active {
+    border-color: #2189ff;
+  }
+  
+  .color-swatch-wrapper.disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+  
+  .color-swatch {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.1);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+  }
+  
+  /* Summary Box */
+  .cps-summary-box {
+    background: #f7f7f7;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 30px;
+    margin-top: 40px;
+    margin-bottom: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  .summary-price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .summary-label {
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+  
+  .cps-price-current {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #000000;
+  }
+  
+  /* Action Buttons */
+  .cps-action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .cps-btn-buy-now {
+    width: 100%;
+    background: #000000;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 20px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    transition: background 0.2s;
+  }
+  
+  .cps-btn-buy-now:hover:not(:disabled) {
+    background: #333333;
+  }
+  
+  .cps-btn-buy-now:disabled {
+    background: #dcdcdc;
+    color: #757575;
+    cursor: not-allowed;
+  }
+  
+  .cps-btn-add-cart {
+    width: 100%;
+    background: transparent;
+    color: #000000;
+    border: 1px solid #000000;
+    border-radius: 4px;
+    padding: 15px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 700;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.2s;
+  }
+  
+  .cps-btn-add-cart:hover:not(:disabled) {
+    background: #f0f0f0;
+  }
+  
+  /* Bottom Section (Specs & Desc) */
+  .cps-detail-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 44px;
+    margin-top: 52px;
+    padding: 0 12px;
+    max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
+    clear: both;
+  }
+
+  .cps-description-box, .cps-specs-box {
+    background: #ffffff;
+    border-top: 2px solid #e5e7eb;
+    padding-top: 32px;
+  }
+
+  .cps-description-box h2, .cps-specs-box h2 {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: #111827;
+    margin-bottom: 20px;
+  }
+  
+  .cps-specs-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .cps-specs-table th, .cps-specs-table td {
+    padding: 20px 0;
+    font-size: 1.1rem;
+    border-bottom: 1px solid #e0e0e0;
+  }
+  
+  .cps-specs-table th {
+    width: 30%;
+    text-align: left;
+    font-weight: 700;
+    color: #000000;
+  }
+  
+  .cps-specs-table td {
+    color: #333333;
+  }
+  
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .cps-detail-main {
+      flex-direction: column;
+    }
+    .cps-detail-left {
+      width: 100%;
+      height: auto;
+      position: relative;
+      top: 0;
+      padding-right: 0;
+    }
+    .cps-detail-right {
+      width: 100%;
+      padding-left: 0;
+      border-left: none;
+      padding-bottom: 0;
+    }
+    .cps-summary-box {
+      margin-top: 30px;
+    }
+  }

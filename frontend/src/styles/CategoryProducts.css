@@ -1,0 +1,334 @@
+/* ==========================================================================
+   Apple Store Clone - Category Products Styles
+   ========================================================================== */
+
+.category-page-wrapper {
+  padding: 0 0 80px 0;
+  background-color: #f5f5f7;
+  min-height: calc(100vh - 150px);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+
+
+.category-banner {
+  padding: 60px 20px;
+  text-align: center;
+  color: #1d1d1f;
+  margin-bottom: 20px;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.category-banner-title {
+  font-size: 3.5rem;
+  font-weight: 700;
+  margin: 0 0 10px 0;
+  letter-spacing: -0.015em;
+}
+
+.category-banner-subtitle {
+  font-size: 1.5rem;
+  color: #86868b;
+  margin: 0;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* Filter Section */
+.category-filter-section {
+  max-width: 1200px;
+  margin: 0 auto 30px auto;
+  padding: 0 20px;
+}
+
+.filter-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e5e5ea;
+  margin-bottom: 15px;
+}
+
+.filter-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 14px;
+}
+
+.filter-label {
+  font-weight: 700;
+  color: #1d1d1f;
+}
+
+.filter-divider {
+  color: #d2d2d7;
+}
+
+.filter-results {
+  color: #86868b;
+}
+
+.filter-results strong {
+  color: #1d1d1f;
+  font-weight: 600;
+}
+
+.filter-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.sort-label {
+  font-weight: 700;
+  color: #1d1d1f;
+}
+
+.sort-dropdown-container {
+  position: relative;
+}
+
+.sort-dropdown-button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: #86868b;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0;
+  font-family: inherit;
+}
+
+.sort-dropdown-button:hover {
+  color: #1d1d1f;
+}
+
+.sort-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 8px;
+  background: white;
+  border: 1px solid #d2d2d7;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  min-width: 200px;
+  z-index: 100;
+  padding: 8px 0;
+}
+
+.sort-option {
+  padding: 8px 16px;
+  cursor: pointer;
+  color: #1d1d1f;
+  transition: background 0.2s;
+}
+
+.sort-option:hover {
+  background: #f5f5f7;
+}
+
+.sort-option.selected {
+  background: #f5f5f7;
+  color: #1d1d1f;
+  font-weight: 500;
+}
+
+.filter-bottom-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.filter-pill-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: white;
+  border: 1px solid #d2d2d7;
+  border-radius: 20px;
+  font-size: 13px;
+  color: #1d1d1f;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.filter-pill-button:hover {
+  border-color: #86868b;
+}
+
+.filter-pill-button svg {
+  color: #86868b;
+}
+
+/* Inherits .cps-product-card and .cps-product-grid from Home.css globally if defined, 
+   but let's define them here just in case they are isolated */
+
+.category-products-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.category-empty-state {
+  text-align: center;
+  padding: 100px 20px;
+  background: transparent;
+}
+
+.category-empty-state svg {
+  color: #86868b;
+  margin: 0 auto 20px;
+}
+
+.category-empty-state h3 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #1d1d1f;
+  margin: 0 0 10px 0;
+  letter-spacing: -0.015em;
+}
+
+.category-empty-state p {
+  color: #86868b;
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+/* Reusing Apple card styles for isolation safety */
+.category-products-grid .cps-product-card-new {
+  background: white;
+  border-radius: 20px;
+  padding: 32px 24px 24px;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+  transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.category-products-grid .cps-product-card-new:hover {
+  box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+  transform: scale(1.01);
+}
+
+.cps-card-header {
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.cps-product-title {
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #1d1d1f;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.cps-card-image-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  flex-grow: 1;
+}
+
+.cps-card-image-wrapper img {
+  max-width: 85%;
+  max-height: 85%;
+  object-fit: contain;
+  transition: transform 0.3s ease;
+}
+
+.cps-product-card-new:hover .cps-card-image-wrapper img {
+  transform: scale(1.03);
+}
+
+.cps-learn-more {
+  position: absolute;
+  bottom: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(8px);
+  padding: 8px 16px;
+  border-radius: 99px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #1d1d1f;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.cps-product-card-new:hover .cps-learn-more {
+  opacity: 1;
+  transform: translate(-50%, -5px);
+}
+
+.cps-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 15px;
+}
+
+.cps-price-text {
+  font-size: 0.9rem;
+  color: #515154;
+  font-weight: 500;
+  line-height: 1.4;
+  max-width: 60%;
+  text-align: left;
+}
+
+.cps-buy-btn {
+  border-radius: 99px;
+  padding: 6px 18px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background-color: #0071e3;
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cps-buy-btn:hover {
+  background-color: #0077ed;
+}
+
+@media (max-width: 1024px) {
+  .category-products-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .category-products-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .category-banner-title {
+    font-size: 2.5rem;
+  }
+  .category-banner-subtitle {
+    font-size: 1.2rem;
+  }
+}
