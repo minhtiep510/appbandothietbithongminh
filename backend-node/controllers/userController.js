@@ -3,7 +3,9 @@ const User = require('../models/User');
 const { formatPagedResult, isValidObjectId, syncUserLoyalty } = require('../utils/helpers');
 
 const normalizeRole = (role) => {
-  if (role && role.trim().toLowerCase() === 'admin') return 'Admin';
+  const r = (role || '').trim().toLowerCase();
+  if (r === 'admin') return 'Admin';
+  if (r === 'staff') return 'Staff';
   return 'User';
 };
 

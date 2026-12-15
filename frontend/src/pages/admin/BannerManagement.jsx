@@ -12,6 +12,13 @@ export default function BannerManagement() {
   const [uploading, setUploading] = useState(false);
   const toast = useToast();
   const confirm = useConfirm();
+  const isAdmin = (() => {
+    try {
+      return (JSON.parse(localStorage.getItem('user') || 'null')?.role || '').toLowerCase() === 'admin';
+    } catch {
+      return false;
+    }
+  })();
   const [formData, setFormData] = useState({
     title: '',
     imageUrl: '',
@@ -172,9 +179,11 @@ export default function BannerManagement() {
                           <button className="action-btn edit" onClick={() => handleOpenModal(banner)} title="Sửa">
                             <Edit size={18} />
                           </button>
-                          <button className="action-btn delete" onClick={() => handleDelete(banner.id)} title="Xóa">
-                            <Trash2 size={18} />
-                          </button>
+                          {isAdmin && (
+                            <button className="action-btn delete" onClick={() => handleDelete(banner.id)} title="Xóa">
+                              <Trash2 size={18} />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>

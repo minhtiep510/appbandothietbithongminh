@@ -565,6 +565,18 @@ const runSmartStoreAI = (snapshot, userCtx, history, rawMessage) => {
   const normMsg = normalizeVi(rawMessage);
   const { categories, products, coupons } = snapshot;
 
+  // 0. YÊU CẦU GẶP NHÂN VIÊN TƯ VẤN TRỰC TIẾP
+  if (/\b(gap nhan vien|nhan vien tu van|chat voi nhan vien|nguoi that|cskh|tong dai|ho tro truc tiep)\b/.test(normMsg)) {
+    return {
+      reply:
+        '🎧 Bạn có thể bấm ngay nút **"Gặp nhân viên"** ở góc trên khung chat (hoặc nút bên dưới) để kết nối trực tiếp với **Nhân viên CSKH** nhé! Toàn bộ nội dung bạn vừa trao đổi sẽ được gửi kèm để nhân viên hỗ trợ bạn nhanh nhất.',
+      products: [],
+      suggestions: ['Điện thoại dưới 25 triệu', 'Mã giảm giá hôm nay'],
+      suggestHumanHandover: true,
+      provider: 'smart-store-ai',
+    };
+  }
+
   // Tìm sản phẩm vừa trao đổi gần nhất trong lịch sử để hỗ trợ câu hỏi nối tiếp ("còn màu gì?", "cấu hình sao?")
   let recentContextProducts = [];
   for (let i = history.length - 1; i >= 0; i--) {

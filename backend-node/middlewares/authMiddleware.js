@@ -25,7 +25,8 @@ const verifyToken = (req, res, next) => {
 
 const POLICIES = {
   AdminOnly: (user) => ['admin'].includes((user.role || '').toLowerCase()),
-  UserOrAdmin: (user) => ['admin', 'user', 'customer'].includes((user.role || '').toLowerCase()),
+  StaffOrAdmin: (user) => ['admin', 'staff'].includes((user.role || '').toLowerCase()),
+  UserOrAdmin: (user) => ['admin', 'staff', 'user', 'customer'].includes((user.role || '').toLowerCase()),
 };
 
 const authorizePolicy = (policyName) => {

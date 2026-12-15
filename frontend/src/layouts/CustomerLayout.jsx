@@ -189,15 +189,20 @@ export default function CustomerLayout() {
             </Link>
 
             {token ? (
-              user?.role?.toLowerCase() === 'admin' ? (
+              ['admin', 'staff'].includes(user?.role?.toLowerCase()) ? (
                 <div className="cps-user-dropdown">
                   <div className="cps-action-item user-item">
                     <User size={24} />
-                    <span>{user?.fullName || 'Admin'}</span>
+                    <span>{user?.fullName || (user?.role?.toLowerCase() === 'staff' ? 'Nhân viên' : 'Admin')}</span>
                   </div>
                   <div className="cps-dropdown-menu">
                     <Link to="/account/profile" className="cps-dropdown-link">Trang cá nhân</Link>
-                    <Link to="/admin" className="cps-dropdown-link text-primary">Trang quản trị</Link>
+                    <Link
+                      to={user?.role?.toLowerCase() === 'staff' ? '/admin/workspace' : '/admin/dashboard'}
+                      className="cps-dropdown-link text-primary"
+                    >
+                      {user?.role?.toLowerCase() === 'staff' ? 'Portal Nhân viên' : 'Trang quản trị'}
+                    </Link>
                     <button onClick={handleLogout} className="cps-dropdown-link text-danger w-full text-left">Đăng xuất</button>
                   </div>
                 </div>

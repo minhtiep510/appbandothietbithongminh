@@ -3,10 +3,10 @@ const { optionalPhoneField } = require('./commonValidation');
 
 const roleField = Joi.string()
   .trim()
-  .valid('Admin', 'User', 'admin', 'user', 'ADMIN', 'USER')
+  .valid('Admin', 'Staff', 'User', 'admin', 'staff', 'user', 'ADMIN', 'STAFF', 'USER', 'customer')
   .optional()
   .messages({
-    'any.only': 'Vai trò (role) chỉ được phép là Admin hoặc User.',
+    'any.only': 'Vai trò (role) chỉ được phép là Admin, Staff hoặc User.',
   });
 
 const createUserSchema = Joi.object({

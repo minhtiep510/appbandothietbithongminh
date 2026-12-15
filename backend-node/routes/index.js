@@ -19,6 +19,7 @@ const dashboardCtrl = require('../controllers/dashboardController');
 const sepayCtrl = require('../controllers/sepayController');
 const uploadCtrl = require('../controllers/uploadController');
 const chatCtrl = require('../controllers/chatController');
+const supportCtrl = require('../controllers/supportController');
 
 // 1. Auth
 router.post('/Auth/login', validate(v.auth.loginSchema), authCtrl.login);
@@ -79,7 +80,7 @@ router.delete(
 );
 
 // 5. Product & Variants
-router.get('/Product/total-stock', authorizePolicy('AdminOnly'), productCtrl.getTotalStock);
+router.get('/Product/total-stock', authorizePolicy('StaffOrAdmin'), productCtrl.getTotalStock);
 router.get('/Product/compare', validate({ query: v.product.compareQuerySchema }), productCtrl.compareProducts);
 router.get('/Product', validate({ query: v.product.productQuerySchema }), productCtrl.getAll);
 router.get('/Product/:id', validate({ params: v.common.idParam }), productCtrl.getDetail);
@@ -91,20 +92,20 @@ router.post(
 );
 router.put(
   '/Product/:id',
-  authorizePolicy('AdminOnly'),
+  authorizePolicy('StaffOrAdmin'),
   validate({ params: v.common.idParam, body: v.product.updateProductSchema }),
   productCtrl.update
 );
 router.delete('/Product/:id', authorizePolicy('AdminOnly'), validate({ params: v.common.idParam }), productCtrl.remove);
 router.post(
   '/Product/:productId/variants',
-  authorizePolicy('AdminOnly'),
+  authorizePolicy('StaffOrAdmin'),
   validate({ params: v.common.productIdParam, body: v.product.createVariantSchema }),
   productCtrl.createVariant
 );
 router.put(
   '/Product/variant/:id',
-  authorizePolicy('AdminOnly'),
+  authorizePolicy('StaffOrAdmin'),
   validate({ params: v.common.idParam, body: v.product.updateVariantSchema }),
   productCtrl.updateVariant
 );
@@ -138,7 +139,7 @@ router.delete(
 router.delete('/Cart', authorizePolicy('UserOrAdmin'), cartCtrl.clearCart);
 
 // 7. Order
-router.get('/Order', authorizePolicy('AdminOnly'), validate({ query: v.order.orderQuerySchema }), orderCtrl.getAll);
+router.get('/Order', authorizePolicy('StaffOrAdmin'), validate({ query: v.order.orderQuerySchema }), orderCtrl.getAll);
 router.get(
   '/Order/my-orders',
   authorizePolicy('UserOrAdmin'),
@@ -159,13 +160,13 @@ router.get(
 );
 router.put(
   '/Order/:id/status',
-  authorizePolicy('AdminOnly'),
+  authorizePolicy('StaffOrAdmin'),
   validate({ params: v.common.idParam, body: v.order.updateOrderStatusSchema }),
   orderCtrl.updateStatus
 );
 router.put(
   '/Order/:id/payment-status',
-  authorizePolicy('AdminOnly'),
+  authorizePolicy('StaffOrAdmin'),
   validate({ params: v.common.idParam, body: v.order.updatePaymentStatusSchema }),
   orderCtrl.updatePaymentStatus
 );
@@ -205,13 +206,13 @@ router.get('/Banner', validate({ query: v.banner.bannerQuerySchema }), bannerCtr
 router.get('/Banner/:id', validate({ params: v.common.idParam }), bannerCtrl.getById);
 router.post(
   '/Banner',
-  authorizePolicy('AdminOnly'),
+  authorizePolicy('StaffOrAdmin'),
   validate({ body: v.banner.createBannerSchema }),
   bannerCtrl.create
 );
 router.put(
   '/Banner/:id',
-  authorizePolicy('AdminOnly'),
+  authorizePolicy('StaffOrAdmin'),
   validate({ params: v.common.idParam, body: v.banner.updateBannerSchema }),
   bannerCtrl.update
 );
@@ -236,11 +237,43 @@ router.get('/Dashboard/category-revenue', authorizePolicy('AdminOnly'), dashboar
 router.post('/Sepay/webhook', validate({ body: v.dashboard.sepayWebhookSchema }), sepayCtrl.handleWebhook);
 router.get('/Sepay/check-status/:orderId', validate({ params: v.common.sepayOrderIdParam }), sepayCtrl.checkPaymentStatus);
 
-// 12. Upload (AdminOnly)
-router.post('/Upload', authorizePolicy('AdminOnly'), upload.single('file'), uploadCtrl.uploadImage);
-router.post('/Upload/multiple', authorizePolicy('AdminOnly'), upload.array('files', 10), uploadCtrl.uploadMultipleImages);
+// 12. Upload (StaffOrAdmin)
+router.post('/Upload', authorizePolicy('StaffOrAdmin'), upload.single('file'), uploadCtrl.uploadImage);
+router.post('/Upload/multiple', authorizePolicy('StaffOrAdmin'), upload.array('files', 10), uploadCtrl.uploadMultipleImages);
 
 // 13. AI Shopping Assistant Chat (Guest + Logged-in Users)
 router.post('/Chat/ask', validate({ body: v.chat.askChatSchema }), chatCtrl.askAssistant);
+
+// 14. Live Customer Support Chat (AI -> Human Staff Handover)
+router.post('/Support/request-human', validate({ body: v.support.requestHumanSchema }), supportCtrl.requestHumanSupport);
+router.get('/Support/my-session', validate({ query: v.support.mySessionQuerySchema }), supportCtrl.getMySession);
+router.post('/Support/customer-message', validate({ body: v.support.customerMessageSchema }), supportCtrl.sendCustomerMessage);
+router.post('/Support/back-to-ai', validate({ body: v.support.backToAiSchema }), supportCtrl.switchBackToAi);
+
+router.get('/Support/staff-overview', authorizePolicy('StaffOrAdmin'), supportCtrl.getStaffOverview);
+router.get(
+  '/Support/conversations',
+  authorizePolicy('StaffOrAdmin'),
+  validate({ query: v.support.listConversationsQuerySchema }),
+  supportCtrl.listConversations
+);
+router.get(
+  '/Support/conversations/:id',
+  authorizePolicy('StaffOrAdmin'),
+  validate({ params: v.common.idParam }),
+  supportCtrl.getConversationDetail
+);
+router.post(
+  '/Support/conversations/:id/reply',
+  authorizePolicy('StaffOrAdmin'),
+  validate({ params: v.common.idParam, body: v.support.staffReplySchema }),
+  supportCtrl.staffReply
+);
+router.put(
+  '/Support/conversations/:id/resolve',
+  authorizePolicy('StaffOrAdmin'),
+  validate({ params: v.common.idParam }),
+  supportCtrl.resolveConversation
+);
 
 module.exports = router;

@@ -21,8 +21,11 @@ export default function Login() {
       localStorage.setItem('token', res.data.token);
       localStorage.setItem('user', JSON.stringify(res.data.user));
 
-      if (res.data.user.role?.toLowerCase() === 'admin') {
-        window.location.href = '/admin'; // Hard redirect for admin layout
+      const userRole = (res.data.user.role || '').toLowerCase();
+      if (userRole === 'admin') {
+        window.location.href = '/admin/dashboard';
+      } else if (userRole === 'staff') {
+        window.location.href = '/admin/workspace';
       } else {
         window.location.href = '/';
       }

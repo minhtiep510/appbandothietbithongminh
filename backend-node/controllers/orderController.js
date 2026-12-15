@@ -129,8 +129,8 @@ exports.getDetail = async (req, res, next) => {
 
     if (!order) return res.status(404).json({ message: 'Không tìm thấy đơn hàng' });
 
-    const isAdmin = (req.user.role || '').toLowerCase() === 'admin';
-    if (!isAdmin && order.userId?._id.toString() !== req.user.id) {
+    const isStaffOrAdmin = ['admin', 'staff'].includes((req.user.role || '').toLowerCase());
+    if (!isStaffOrAdmin && order.userId?._id.toString() !== req.user.id) {
       return res.status(403).json({ message: 'Bạn không có quyền xem đơn hàng này' });
     }
 

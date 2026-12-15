@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Edit, Trash2, Search, X, Shield, User, Crown } from 'lucide-react';
+import { Plus, Edit, Trash2, Search, X, Shield, User, Crown, Briefcase } from 'lucide-react';
 import api from '../../services/api';
 import { useToast } from '../../components/Toast';
 import { useConfirm } from '../../components/ConfirmDialog';
@@ -29,7 +29,7 @@ export default function UserManagement() {
     email: '',
     phoneNumber: '',
     address: '',
-    role: 'customer'
+    role: 'User'
   });
 
   const fetchUsers = async (page = currentPage, search = searchTerm) => {
@@ -71,7 +71,7 @@ export default function UserManagement() {
         email: user.email || '',
         phoneNumber: user.phoneNumber || '',
         address: user.address || '',
-        role: user.role || 'customer'
+        role: user.role || 'User'
       });
     } else {
       setEditingId(null);
@@ -80,7 +80,7 @@ export default function UserManagement() {
         email: '',
         phoneNumber: '',
         address: '',
-        role: 'customer'
+        role: 'User'
       });
     }
     setShowModal(true);
@@ -214,9 +214,24 @@ export default function UserManagement() {
                         </span>
                       </td>
                       <td>
-                        <span className={`admin-badge badge-${user.role?.toLowerCase() === 'admin' ? 'purple' : 'blue'}`}>
-                          {user.role?.toLowerCase() === 'admin' ? <Shield size={12} /> : <User size={12} />}
-                          {user.role}
+                        <span
+                          className={`admin-badge badge-${
+                            user.role?.toLowerCase() === 'admin'
+                              ? 'purple'
+                              : user.role?.toLowerCase() === 'staff'
+                                ? 'green'
+                                : 'blue'
+                          }`}
+                          style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                        >
+                          {user.role?.toLowerCase() === 'admin' ? (
+                            <Shield size={12} />
+                          ) : user.role?.toLowerCase() === 'staff' ? (
+                            <Briefcase size={12} />
+                          ) : (
+                            <User size={12} />
+                          )}
+                          {user.role?.toLowerCase() === 'staff' ? 'Staff (Nhân viên)' : user.role}
                         </span>
                       </td>
                       <td>
@@ -318,8 +333,9 @@ export default function UserManagement() {
                     required value={formData.role} onChange={e => setFormData({ ...formData, role: e.target.value })}
                     className="admin-form-select"
                   >
-                    <option value="User">User</option>
-                    <option value="Admin">Admin</option>
+                    <option value="User">User (Khách mua hàng)</option>
+                    <option value="Staff">Staff (Nhân viên vận hành & CSKH)</option>
+                    <option value="Admin">Admin (Quản trị viên)</option>
                   </select>
                 </div>
               </form>

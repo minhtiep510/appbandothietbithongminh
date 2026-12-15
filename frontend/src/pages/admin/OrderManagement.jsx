@@ -37,6 +37,13 @@ export default function OrderManagement() {
   const searchTimeoutRef = React.useRef(null);
   const toast = useToast();
   const confirm = useConfirm();
+  const isAdmin = (() => {
+    try {
+      return (JSON.parse(localStorage.getItem('user') || 'null')?.role || '').toLowerCase() === 'admin';
+    } catch {
+      return false;
+    }
+  })();
 
   // Modal states
   const [showModal, setShowModal] = useState(false);
@@ -249,9 +256,11 @@ export default function OrderManagement() {
                           <button className="action-btn view" onClick={() => openOrderDetail(order.id)} title="Xem chi tiết">
                             <Eye size={18} />
                           </button>
-                          <button className="action-btn delete" onClick={() => handleDelete(order.id)} title="Xóa đơn hàng">
-                            <Trash2 size={18} />
-                          </button>
+                          {isAdmin && (
+                            <button className="action-btn delete" onClick={() => handleDelete(order.id)} title="Xóa đơn hàng">
+                              <Trash2 size={18} />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>

@@ -28,6 +28,13 @@ export default function ProductManagement() {
   const navigate = useNavigate();
   const toast = useToast();
   const confirm = useConfirm();
+  const isAdmin = (() => {
+    try {
+      return (JSON.parse(localStorage.getItem('user') || 'null')?.role || '').toLowerCase() === 'admin';
+    } catch {
+      return false;
+    }
+  })();
 
   // Product Modal states
   const [showModal, setShowModal] = useState(false);
@@ -359,15 +366,17 @@ export default function ProductManagement() {
   return (
     <div>
       <div className="admin-header">
-        <h1 className="admin-title">Quản lý Sản phẩm</h1>
-        <button
-          className="btn-primary"
-          onClick={() => handleOpenModal()}
-          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
-        >
-          <Plus size={20} />
-          Thêm sản phẩm
-        </button>
+        <h1 className="admin-title">{isAdmin ? 'Quản lý Sản phẩm' : 'Kho & Sản phẩm'}</h1>
+        {isAdmin && (
+          <button
+            className="btn-primary"
+            onClick={() => handleOpenModal()}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+          >
+            <Plus size={20} />
+            Thêm sản phẩm
+          </button>
+        )}
       </div>
 
       <div className="admin-card">
@@ -485,13 +494,15 @@ export default function ProductManagement() {
                           >
                             <Edit size={18} />
                           </button>
-                          <button
-                            className="action-btn delete"
-                            onClick={() => handleDelete(product.id)}
-                            title="Xóa sản phẩm"
-                          >
-                            <Trash2 size={18} />
-                          </button>
+                          {isAdmin && (
+                            <button
+                              className="action-btn delete"
+                              onClick={() => handleDelete(product.id)}
+                              title="Xóa sản phẩm"
+                            >
+                              <Trash2 size={18} />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>

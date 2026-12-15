@@ -11,6 +11,13 @@ export default function VariantManagement() {
   const navigate = useNavigate();
   const toast = useToast();
   const confirm = useConfirm();
+  const isAdmin = (() => {
+    try {
+      return (JSON.parse(localStorage.getItem('user') || 'null')?.role || '').toLowerCase() === 'admin';
+    } catch {
+      return false;
+    }
+  })();
 
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -430,13 +437,15 @@ export default function VariantManagement() {
                           >
                             <Edit size={16} />
                           </button>
-                          <button 
-                            className="action-btn delete" 
-                            onClick={() => handleDeleteVariant(v.id)} 
-                            title="Xóa biến thể"
-                          >
-                            <Trash2 size={16} />
-                          </button>
+                          {isAdmin && (
+                            <button 
+                              className="action-btn delete" 
+                              onClick={() => handleDeleteVariant(v.id)} 
+                              title="Xóa biến thể"
+                            >
+                              <Trash2 size={16} />
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
