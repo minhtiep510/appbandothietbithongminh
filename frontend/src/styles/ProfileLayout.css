@@ -100,3 +100,100 @@
   box-shadow: 0 1px 4px rgba(0,0,0,0.1);
   min-width: 0;
 }
+
+.account-mobile-bar,
+.account-sidebar-backdrop,
+.account-sidebar-close-btn {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .account-page-wrap {
+    padding-top: 12px !important;
+    padding-bottom: 20px !important;
+  }
+
+  .account-mobile-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  .account-mobile-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fef2f2;
+    color: var(--cps-red);
+    border: 1px solid #fecaca;
+    border-radius: 9px;
+    padding: 7px 12px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .account-mobile-current {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  .account-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 95;
+  }
+
+  .account-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 280px;
+    max-width: 84vw;
+    height: 100vh;
+    border-radius: 0;
+    z-index: 100;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.25s;
+    box-shadow: 4px 0 24px rgba(15, 23, 42, 0.18);
+  }
+
+  .account-sidebar.open {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .account-sidebar-header {
+    position: relative;
+    padding-right: 46px;
+  }
+
+  .account-sidebar-close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 14px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #334155;
+    border: none;
+    cursor: pointer;
+  }
+}

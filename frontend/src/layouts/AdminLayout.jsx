@@ -12,6 +12,10 @@ import {
   Tag,
   MessageSquare,
   Briefcase,
+  Menu,
+  X,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import api from '../services/api';
 import '../styles/Admin.css';
@@ -22,6 +26,8 @@ export default function AdminLayout() {
   const token = localStorage.getItem('token');
   const userStr = localStorage.getItem('user');
   const [supportBadge, setSupportBadge] = useState(0);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   let user = null;
   if (token && userStr) {
@@ -74,118 +80,208 @@ export default function AdminLayout() {
 
   const isActive = (segment) => (location.pathname.includes(segment) ? 'active' : '');
 
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setSidebarOpen(false);
+    };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [sidebarOpen]);
+
+  const userInitial = (user?.fullName || (isStaff ? 'S' : 'A')).trim().charAt(0).toUpperCase();
+
   return (
-    <div className="admin-layout">
-      {/* Sidebar */}
-      <aside className="admin-sidebar">
-        <div className="admin-sidebar-header" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '6px' }}>
-          <Link to={isAdmin ? '/admin/dashboard' : '/admin/workspace'} className="admin-sidebar-logo">
-            {isStaff ? 'Staff Portal' : 'Admin Panel'}
+    <div className={`admin-layout ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
+      {/* Mobile Topbar */}
+      <header className="admin-mobile-topbar">
+        <button
+          type="button"
+          className="admin-menu-toggle-btn"
+          onClick={() => setSidebarOpen((prev) => !prev)}
+          aria-label="Mở/đóng thanh điều hướng"
+        >
+          {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
+        <Link to={isAdmin ? '/admin/dashboard' : '/admin/workspace'} className="admin-mobile-brand">
+          {isStaff ? 'Staff Portal' : 'Admin Panel'}
+        </Link>
+        {supportBadge > 0 && (
+          <Link to="/admin/support" className="admin-mobile-badge">
+            CSKH {supportBadge}
           </Link>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-            <span
-              style={{
-                fontSize: '0.7rem',
-                fontWeight: 700,
-                padding: '2px 8px',
-                borderRadius: '999px',
-                background: isStaff ? '#dcfce7' : '#ede9fe',
-                color: isStaff ? '#15803d' : '#6d28d9',
-              }}
+        )}
+      </header>
+
+      {/* Mobile Backdrop */}
+      {sidebarOpen && (
+        <div
+          className="admin-sidebar-backdrop"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Sidebar */}
+      <aside className={`admin-sidebar ${sidebarOpen ? 'open' : ''}`}>
+        <div className="admin-sidebar-header">
+          <div className="admin-sidebar-toprow">
+            <Link to={isAdmin ? '/admin/dashboard' : '/admin/workspace'} className="admin-sidebar-logo">
+              <span className={`admin-brand-dot ${isStaff ? 'staff' : 'admin'}`}>
+                {isStaff ? 'S' : 'A'}
+              </span>
+              <span className="admin-logo-text">{isStaff ? 'Staff Portal' : 'Admin Panel'}</span>
+            </Link>
+            <button
+              type="button"
+              className="admin-collapse-btn"
+              onClick={() => setSidebarCollapsed((prev) => !prev)}
+              title={sidebarCollapsed ? 'Mở rộng sidebar' : 'Thu gọn sidebar'}
+              aria-label={sidebarCollapsed ? 'Mở rộng sidebar' : 'Thu gọn sidebar'}
             >
-              {isStaff ? 'NHÂN VIÊN' : 'QUẢN TRỊ VIÊN'}
-            </span>
-            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 500 }}>
-              {user?.fullName}
-            </span>
+              {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            </button>
+            <button
+              type="button"
+              className="admin-sidebar-close-btn"
+              onClick={() => setSidebarOpen(false)}
+              aria-label="Đóng menu"
+            >
+              <X size={20} />
+            </button>
+          </div>
+
+          <div className="admin-user-card">
+            <div className={`admin-user-avatar ${isStaff ? 'staff' : 'admin'}`}>{userInitial}</div>
+            <div className="admin-user-info">
+              <div className="admin-user-name" title={user?.fullName || ''}>
+                {user?.fullName || (isStaff ? 'Nhân viên' : 'Quản trị viên')}
+              </div>
+              <span className={`admin-role-pill ${isStaff ? 'staff' : 'admin'}`}>
+                {isStaff ? 'NHÂN VIÊN' : 'QUẢN TRỊ VIÊN'}
+              </span>
+            </div>
           </div>
         </div>
 
         <nav className="admin-nav">
+          <div className="admin-nav-group-label">Tổng quan</div>
+
           {isAdmin ? (
-            <Link to="/admin/dashboard" className={`admin-nav-link ${isActive('dashboard')}`}>
-              <LayoutDashboard size={20} />
-              <span>Dashboard</span>
+            <Link
+              to="/admin/dashboard"
+              className={`admin-nav-link ${isActive('dashboard')}`}
+              title="Dashboard"
+            >
+              <LayoutDashboard size={20} className="admin-nav-icon" />
+              <span className="admin-nav-label">Dashboard</span>
             </Link>
           ) : (
-            <Link to="/admin/workspace" className={`admin-nav-link ${isActive('workspace')}`}>
-              <Briefcase size={20} />
-              <span>Tổng quan ca trực</span>
+            <Link
+              to="/admin/workspace"
+              className={`admin-nav-link ${isActive('workspace')}`}
+              title="Tổng quan ca trực"
+            >
+              <Briefcase size={20} className="admin-nav-icon" />
+              <span className="admin-nav-label">Tổng quan ca trực</span>
             </Link>
           )}
 
           <Link
             to="/admin/support"
             className={`admin-nav-link ${isActive('support')}`}
-            style={{ justifyContent: 'space-between' }}
+            title="CSKH Trực tuyến"
           >
-            <span style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              <MessageSquare size={20} />
-              <span>CSKH Trực tuyến</span>
-            </span>
+            <MessageSquare size={20} className="admin-nav-icon" />
+            <span className="admin-nav-label">CSKH Trực tuyến</span>
             {supportBadge > 0 && (
-              <span
-                style={{
-                  background: '#ef4444',
-                  color: '#ffffff',
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                  padding: '1px 7px',
-                  borderRadius: '999px',
-                  lineHeight: 1.4,
-                }}
-              >
-                {supportBadge}
-              </span>
+              <span className="admin-nav-badge">{supportBadge > 99 ? '99+' : supportBadge}</span>
             )}
           </Link>
 
-          <Link to="/admin/orders" className={`admin-nav-link ${isActive('orders')}`}>
-            <ShoppingCart size={20} />
-            <span>{isStaff ? 'Xử lý Đơn hàng' : 'Đơn hàng'}</span>
+          <div className="admin-nav-divider" />
+          <div className="admin-nav-group-label">Quản lý</div>
+
+          <Link
+            to="/admin/orders"
+            className={`admin-nav-link ${isActive('orders')}`}
+            title={isStaff ? 'Xử lý Đơn hàng' : 'Đơn hàng'}
+          >
+            <ShoppingCart size={20} className="admin-nav-icon" />
+            <span className="admin-nav-label">{isStaff ? 'Xử lý Đơn hàng' : 'Đơn hàng'}</span>
           </Link>
 
-          <Link to="/admin/products" className={`admin-nav-link ${isActive('products')}`}>
-            <Package size={20} />
-            <span>{isStaff ? 'Kho & Sản phẩm' : 'Sản phẩm'}</span>
+          <Link
+            to="/admin/products"
+            className={`admin-nav-link ${isActive('products')}`}
+            title={isStaff ? 'Kho & Sản phẩm' : 'Sản phẩm'}
+          >
+            <Package size={20} className="admin-nav-icon" />
+            <span className="admin-nav-label">{isStaff ? 'Kho & Sản phẩm' : 'Sản phẩm'}</span>
           </Link>
 
           {isAdmin && (
-            <Link to="/admin/categories" className={`admin-nav-link ${isActive('categories')}`}>
-              <List size={20} />
-              <span>Danh mục</span>
+            <Link
+              to="/admin/categories"
+              className={`admin-nav-link ${isActive('categories')}`}
+              title="Danh mục"
+            >
+              <List size={20} className="admin-nav-icon" />
+              <span className="admin-nav-label">Danh mục</span>
             </Link>
           )}
 
           {isAdmin && (
-            <Link to="/admin/coupons" className={`admin-nav-link ${isActive('coupons')}`}>
-              <Tag size={20} />
-              <span>Mã giảm giá</span>
+            <Link
+              to="/admin/coupons"
+              className={`admin-nav-link ${isActive('coupons')}`}
+              title="Mã giảm giá"
+            >
+              <Tag size={20} className="admin-nav-icon" />
+              <span className="admin-nav-label">Mã giảm giá</span>
             </Link>
           )}
 
           {isAdmin && (
-            <Link to="/admin/users" className={`admin-nav-link ${isActive('users')}`}>
-              <Users size={20} />
-              <span>Người dùng</span>
+            <Link
+              to="/admin/users"
+              className={`admin-nav-link ${isActive('users')}`}
+              title="Người dùng"
+            >
+              <Users size={20} className="admin-nav-icon" />
+              <span className="admin-nav-label">Người dùng</span>
             </Link>
           )}
 
-          <Link to="/admin/banners" className={`admin-nav-link ${isActive('banners')}`}>
-            <Image size={20} />
-            <span>Banner</span>
+          <Link
+            to="/admin/banners"
+            className={`admin-nav-link ${isActive('banners')}`}
+            title="Banner"
+          >
+            <Image size={20} className="admin-nav-icon" />
+            <span className="admin-nav-label">Banner</span>
           </Link>
 
-          <Link to="/" className="admin-nav-link">
-            <Home size={20} />
-            <span>Về trang chủ</span>
+          <div className="admin-nav-divider" />
+
+          <Link to="/" className="admin-nav-link" title="Về trang chủ">
+            <Home size={20} className="admin-nav-icon" />
+            <span className="admin-nav-label">Về trang chủ</span>
           </Link>
         </nav>
 
         <div className="admin-sidebar-footer">
-          <button onClick={handleLogout} className="admin-logout-btn">
-            <LogOut size={20} />
-            <span>Đăng xuất</span>
+          <button onClick={handleLogout} className="admin-logout-btn" title="Đăng xuất">
+            <LogOut size={20} className="admin-nav-icon" />
+            <span className="admin-nav-label">Đăng xuất</span>
           </button>
         </div>
       </aside>

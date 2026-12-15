@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Outlet, NavLink, useNavigate } from 'react-router-dom';
-import { User, Package, Key, LogOut, Shield, Crown } from 'lucide-react';
+import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { User, Package, Key, LogOut, Shield, Crown, Menu, X } from 'lucide-react';
 import api from '../services/api';
 import '../styles/ProfileLayout.css';
 
 export default function ProfileLayout() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [loyaltySummary, setLoyaltySummary] = useState(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const userStr = localStorage.getItem('user');
   let user = null;
   if (userStr) {
@@ -31,10 +33,33 @@ export default function ProfileLayout() {
     return null;
   }
 
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKey = (e) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [mobileMenuOpen]);
+
+  const currentSectionTitle = location.pathname.includes('orders')
+    ? 'Lịch sử mua hàng'
+    : location.pathname.includes('password')
+      ? 'Đổi mật khẩu'
+      : 'Hồ sơ của tôi';
+
   return (
-    <div className="cps-container py-8">
+    <div className="cps-container py-8 account-page-wrap">
       <div className="account-layout">
-        {/* Sidebar */}
+        {/* Sidebar (Desktop; mobile uses Header Drawer) */}
         <div className="account-sidebar">
           <div className="account-sidebar-header">
             <div className="account-sidebar-avatar">

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Star, ShieldCheck, Truck, RefreshCw, CreditCard, ChevronLeft, ChevronRight, Smartphone, Laptop, Tablet, Watch, Headphones, Monitor, Box, ArrowLeftRight, Check } from 'lucide-react';
+import { Star, ShieldCheck, Truck, RefreshCw, CreditCard, ChevronLeft, ChevronRight, Smartphone, Laptop, Tablet, Watch, Headphones, Monitor, Box, ArrowLeftRight, Check, LayoutGrid, X } from 'lucide-react';
 import api, { API_BASE_URL } from '../../services/api';
 import { useCompare } from '../../context/CompareContext';
 import '../../styles/Home.css';
@@ -20,6 +20,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [currentPage, setCurrentPage] = useState(1);
+  const [mobileCatOpen, setMobileCatOpen] = useState(false);
   const { toggleCompare, isInCompare } = useCompare();
   const PAGE_SIZE = 10;
 
@@ -109,7 +110,7 @@ export default function Home() {
     <div className="cps-home">
       <div className="cps-container">
         
-        {/* Category Navigation Bar (Links to Category Page) */}
+        {/* Category Navigation Bar (Desktop; mobile uses Header Drawer) */}
         {!loading && categories.length > 0 && (
           <nav className="cps-home-menu animate-on-scroll">
             <ul className="cps-menu-list">
