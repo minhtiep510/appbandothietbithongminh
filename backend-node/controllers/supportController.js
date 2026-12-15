@@ -4,6 +4,7 @@ const User = require('../models/User');
 const Order = require('../models/Order');
 const Product = require('../models/Product');
 const { isValidObjectId, calculateLoyaltyInfo } = require('../utils/helpers');
+const { emitSupportUpdate } = require('../socket/supportSocket');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'YOUR_VERY_SECURE_SECRET_KEY_FOR_JWT_12345';
 
@@ -140,7 +141,9 @@ exports.requestHumanSupport = async (req, res, next) => {
       await conv.save();
     }
 
-    return res.json({ conversation: formatConversationDto(conv) });
+    const dto = formatConversationDto(conv);
+    emitSupportUpdate(dto);
+    return res.json({ conversation: dto });
   } catch (err) {
     next(err);
   }
@@ -232,7 +235,9 @@ exports.sendCustomerMessage = async (req, res, next) => {
       await conv.save();
     }
 
-    return res.json({ conversation: formatConversationDto(conv) });
+    const dto = formatConversationDto(conv);
+    emitSupportUpdate(dto);
+    return res.json({ conversation: dto });
   } catch (err) {
     next(err);
   }
@@ -263,6 +268,7 @@ exports.switchBackToAi = async (req, res, next) => {
       });
       conv.lastMessageAt = new Date();
       await conv.save();
+      emitSupportUpdate(formatConversationDto(conv));
     }
 
     return res.json({ ok: true });
@@ -467,7 +473,9 @@ exports.staffReply = async (req, res, next) => {
     });
 
     await conv.save();
-    return res.json({ conversation: formatConversationDto(conv) });
+    const dto = formatConversationDto(conv);
+    emitSupportUpdate(dto);
+    return res.json({ conversation: dto });
   } catch (err) {
     next(err);
   }
@@ -499,7 +507,9 @@ exports.resolveConversation = async (req, res, next) => {
     });
 
     await conv.save();
-    return res.json({ conversation: formatConversationDto(conv) });
+    const dto = formatConversationDto(conv);
+    emitSupportUpdate(dto);
+    return res.json({ conversation: dto });
   } catch (err) {
     next(err);
   }

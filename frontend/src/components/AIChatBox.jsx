@@ -12,6 +12,7 @@ import {
   Inbox,
 } from 'lucide-react';
 import api, { API_BASE_URL } from '../services/api';
+import { getSupportSocket, joinCustomerSupportRoom } from '../services/supportSocket';
 import { useCompare } from '../context/CompareContext';
 import '../styles/AIChatBox.css';
 
@@ -190,13 +191,51 @@ export default function AIChatBox() {
     [userScopeId, isOpen, chatMode, isStaffOrAdmin]
   );
 
-  // Initial check & polling when in Live Staff mode (or periodic check for replies)
+  const isOpenRef = useRef(isOpen);
+  const chatModeRef = useRef(chatMode);
+  useEffect(() => {
+    isOpenRef.current = isOpen;
+  }, [isOpen]);
+  useEffect(() => {
+    chatModeRef.current = chatMode;
+  }, [chatMode]);
+
+  // Initial sync & realtime socket listener for Live Staff mode
   useEffect(() => {
     syncLiveSession(isOpen);
-    const intervalMs = chatMode !== 'ai' ? 2800 : 10000;
-    const timer = setInterval(() => syncLiveSession(isOpen), intervalMs);
-    return () => clearInterval(timer);
-  }, [syncLiveSession, chatMode, isOpen]);
+  }, [syncLiveSession, isOpen]);
+
+  useEffect(() => {
+    if (isStaffOrAdmin) return;
+    const socket = getSupportSocket();
+
+    const handleConnect = () => {
+      joinCustomerSupportRoom(userScopeId);
+    };
+
+    const handleSessionUpdated = ({ conversation: conv }) => {
+      if (!conv) return;
+      setLiveConv(conv);
+      setUnreadLiveCount(isOpenRef.current ? 0 : conv.unreadByCustomer || 0);
+
+      if (conv.mode === 'waiting_staff' || conv.mode === 'staff_active') {
+        setChatMode(conv.mode);
+      } else if (conv.mode === 'resolved' && chatModeRef.current !== 'ai') {
+        setChatMode('ai');
+      }
+    };
+
+    if (socket.connected) {
+      joinCustomerSupportRoom(userScopeId);
+    }
+    socket.on('connect', handleConnect);
+    socket.on('support:session_updated', handleSessionUpdated);
+
+    return () => {
+      socket.off('connect', handleConnect);
+      socket.off('support:session_updated', handleSessionUpdated);
+    };
+  }, [userScopeId, isStaffOrAdmin]);
 
   useEffect(() => {
     if (isOpen) {

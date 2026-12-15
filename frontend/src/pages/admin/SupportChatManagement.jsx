@@ -1,6 +1,12 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Search, Send, CheckCircle2, MessageSquare, Crown, Sparkles } from 'lucide-react';
 import api from '../../services/api';
+import {
+  getSupportSocket,
+  joinStaffSupportRoom,
+  joinConversationRoom,
+  leaveConversationRoom,
+} from '../../services/supportSocket';
 import { useToast } from '../../components/Toast';
 import '../../styles/SupportChat.css';
 
@@ -63,15 +69,57 @@ export default function SupportChatManagement() {
 
   useEffect(() => {
     fetchThreads();
-    const timer = setInterval(fetchThreads, 3500);
-    return () => clearInterval(timer);
+  }, [fetchThreads]);
+
+  useEffect(() => {
+    const socket = getSupportSocket();
+    const handleConnect = () => {
+      joinStaffSupportRoom();
+    };
+    const handleThreadUpdated = ({ conversation }) => {
+      if (!conversation) return;
+      fetchThreads();
+    };
+
+    if (socket.connected) {
+      joinStaffSupportRoom();
+    }
+    socket.on('connect', handleConnect);
+    socket.on('support:thread_updated', handleThreadUpdated);
+
+    return () => {
+      socket.off('connect', handleConnect);
+      socket.off('support:thread_updated', handleThreadUpdated);
+    };
   }, [fetchThreads]);
 
   useEffect(() => {
     if (!selectedId) return;
     fetchConversationDetail(selectedId);
-    const timer = setInterval(() => fetchConversationDetail(selectedId), 3000);
-    return () => clearInterval(timer);
+
+    const socket = getSupportSocket();
+    const handleConnect = () => {
+      joinConversationRoom(selectedId);
+    };
+    const handleConvUpdated = ({ conversation }) => {
+      if (!conversation || conversation.id !== selectedId) return;
+      setActiveConv((prev) => ({
+        ...conversation,
+        customerMeta: prev?.customerMeta || conversation.customerMeta,
+      }));
+    };
+
+    if (socket.connected) {
+      joinConversationRoom(selectedId);
+    }
+    socket.on('connect', handleConnect);
+    socket.on('support:conversation_updated', handleConvUpdated);
+
+    return () => {
+      socket.off('connect', handleConnect);
+      socket.off('support:conversation_updated', handleConvUpdated);
+      leaveConversationRoom(selectedId);
+    };
   }, [selectedId, fetchConversationDetail]);
 
   useEffect(() => {

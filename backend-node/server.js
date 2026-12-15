@@ -1,3 +1,4 @@
+const http = require('http');
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env'), override: true });
 const express = require('express');
@@ -7,6 +8,7 @@ const morgan = require('morgan');
 const connectDB = require('./config/db');
 const apiRoutes = require('./routes');
 const errorHandler = require('./middlewares/errorMiddleware');
+const { initSupportSocket } = require('./socket/supportSocket');
 
 const app = express();
 
@@ -35,9 +37,11 @@ app.use('/api', apiRoutes);
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 5136;
+const server = http.createServer(app);
+initSupportSocket(server);
 
 connectDB().then(() => {
-  app.listen(PORT, () => {
+  server.listen(PORT, () => {
     console.log(`[Server] MobileStore Node.js API đang chạy tại http://localhost:${PORT}`);
   });
 });
