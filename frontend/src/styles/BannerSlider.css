@@ -15,10 +15,10 @@
 .banner-grid-main {
   width: 100%;
   position: relative;
-  aspect-ratio: 16 / 5;
   overflow: hidden;
   border-radius: 18px;
   background: #1d1d1f;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
 }
 
 .banner-grid-main img {
@@ -67,12 +67,36 @@
   transform: scale(1.03);
 }
 
+.banner-overlay-sub {
+  padding: 20px 24px !important;
+}
+
+.banner-sub-title {
+  font-size: 1.15rem !important;
+  max-width: 95% !important;
+}
+
+@keyframes bannerFadeIn {
+  from {
+    opacity: 0.55;
+    transform: scale(1.015);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.banner-fade-anim img {
+  animation: bannerFadeIn 0.65s ease-out;
+}
+
 @media (max-width: 640px) {
   .banner-grid-subs {
     grid-template-columns: 1fr;
   }
-  .banner-grid-main {
-    aspect-ratio: 16 / 8;
+  .banner-grid-sub {
+    aspect-ratio: 16 / 7;
   }
 }
 

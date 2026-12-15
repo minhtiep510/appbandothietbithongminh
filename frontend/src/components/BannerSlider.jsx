@@ -8,57 +8,57 @@ const resolveBannerImg = (url) => {
   return url.startsWith('/') ? `${API_BASE_URL}${url}` : url;
 };
 
-export default function BannerSlider({ mode = 'slider' }) {
+export default function BannerSlider({ mode = 'slider', intervalMs = 3000 }) {
   const [banners, setBanners] = useState([]);
   const [current, setCurrent] = useState(0);
-  // 3 index độc lập cho 3 ô trong grid mode
-  const [idx0, setIdx0] = useState(0);
-  const [idx1, setIdx1] = useState(1);
-  const [idx2, setIdx2] = useState(2);
+  const [subStep, setSubStep] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
-    api.get('/Banner?isActive=true')
-      .then(res => {
-        const data = res.data;
+    api
+      .get('/Banner?isActive=true')
+      .then((res) => {
+        const data = Array.isArray(res.data) ? res.data : [];
         setBanners(data);
-        // Khởi tạo index ban đầu
-        setIdx0(0);
-        setIdx1(data.length > 1 ? 1 : 0);
-        setIdx2(data.length > 2 ? 2 : 0);
+        setCurrent(0);
+        setSubStep(0);
       })
       .catch(() => setBanners([]));
   }, []);
 
+  const len = banners.length;
+
   const next = useCallback(() => {
-    setCurrent(prev => (prev + 1) % banners.length);
-  }, [banners.length]);
+    if (len <= 1) return;
+    setCurrent((prev) => (prev + 1) % len);
+  }, [len]);
 
-  const prev = () => {
-    setCurrent(prev => (prev - 1 + banners.length) % banners.length);
-  };
+  const prev = useCallback(() => {
+    if (len <= 1) return;
+    setCurrent((prev) => (prev - 1 + len) % len);
+  }, [len]);
 
-  // Auto-slide every 4 seconds (slider mode)
+  // Tự động chạy chuyển banner chính liên tục mỗi 3 giây (cả chế độ Grid & Slider)
   useEffect(() => {
-    if (mode !== 'slider' || banners.length <= 1) return;
-    const timer = setInterval(next, 4000);
+    if (len <= 1 || isPaused) return;
+    const timer = setInterval(next, intervalMs);
     return () => clearInterval(timer);
-  }, [banners.length, next, mode]);
+  }, [len, isPaused, next, intervalMs]);
 
-  // Mỗi ô grid tự xoay vòng qua tất cả banner sau 30s, độc lập nhau
+  // 2 banner nhỏ bên dưới trong chế độ Grid cũng tự động xoay vòng liên tục lệch nhịp
   useEffect(() => {
-    if (mode !== 'grid' || banners.length <= 1) return;
-    const len = banners.length;
-    const t0 = setInterval(() => setIdx0(p => (p + 1) % len), 10000);
-    const t1 = setInterval(() => setIdx1(p => (p + 1) % len), 10000);
-    const t2 = setInterval(() => setIdx2(p => (p + 1) % len), 10000);
-    return () => { clearInterval(t0); clearInterval(t1); clearInterval(t2); };
-  }, [banners.length, mode]);
+    if (mode !== 'grid' || len <= 2 || isPaused) return;
+    const subTimer = setInterval(() => {
+      setSubStep((prevStep) => (prevStep + 1) % len);
+    }, intervalMs + 800);
+    return () => clearInterval(subTimer);
+  }, [mode, len, isPaused, intervalMs]);
 
-  if (banners.length === 0) return null;
+  if (len === 0) return null;
 
   const handleClick = (banner) => {
-    if (banner.linkUrl) {
+    if (banner?.linkUrl) {
       if (banner.linkUrl.startsWith('http')) {
         window.open(banner.linkUrl, '_blank');
       } else {
@@ -67,52 +67,107 @@ export default function BannerSlider({ mode = 'slider' }) {
     }
   };
 
-  // ── GRID MODE: 1 lớn trên + 2 nhỏ dưới ──
+  // ── GRID MODE (TRANG CHỦ): 1 Banner lớn trượt tự động + 2 Banner phụ xoay vòng mượt ──
   if (mode === 'grid') {
-    const main = banners[idx0];
-    const sub1 = banners.length > 1 ? banners[idx1] : null;
-    const sub2 = banners.length > 2 ? banners[idx2] : null;
+    const sub1Index = len > 1 ? (subStep + 1) % len : null;
+    const sub2Index = len > 2 ? (subStep + 2) % len : null;
+    const sub1 = sub1Index !== null ? banners[sub1Index] : null;
+    const sub2 = sub2Index !== null ? banners[sub2Index] : null;
 
     return (
-      <div className="banner-grid-layout">
-        {/* Banner lớn */}
-        <div
-          className={`banner-grid-main ${main.linkUrl ? 'clickable' : ''}`}
-          onClick={() => handleClick(main)}
-        >
-          <img src={resolveBannerImg(main.imageUrl)} alt={main.title} />
-          {main.title && (
-            <div className="banner-overlay">
-              <h2 className="banner-slide-title">{main.title}</h2>
-            </div>
+      <div
+        className="banner-grid-layout"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+      >
+        {/* Banner lớn trên cùng: Trượt ngang mượt liên tục kèm nút & chấm điều hướng */}
+        <div className="banner-grid-main">
+          <div
+            className="banner-track"
+            style={{ transform: `translateX(-${current * 100}%)` }}
+          >
+            {banners.map((banner) => (
+              <div
+                key={`grid-main-${banner.id}`}
+                className={`banner-slide ${banner.linkUrl ? 'clickable' : ''}`}
+                onClick={() => handleClick(banner)}
+              >
+                <img src={resolveBannerImg(banner.imageUrl)} alt={banner.title} />
+                {banner.title && (
+                  <div className="banner-overlay">
+                    <h2 className="banner-slide-title">{banner.title}</h2>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {len > 1 && (
+            <>
+              <button
+                type="button"
+                className="banner-nav banner-prev"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  prev();
+                }}
+              >
+                &#8249;
+              </button>
+              <button
+                type="button"
+                className="banner-nav banner-next"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  next();
+                }}
+              >
+                &#8250;
+              </button>
+              <div className="banner-dots">
+                {banners.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    className={`banner-dot ${idx === current ? 'active' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setCurrent(idx);
+                    }}
+                  />
+                ))}
+              </div>
+            </>
           )}
         </div>
 
-        {/* 2 banner nhỏ */}
+        {/* 2 Banner phụ bên dưới: Tự động đổi ảnh kèm hiệu ứng chuyển mượt */}
         {(sub1 || sub2) && (
           <div className="banner-grid-subs">
             {sub1 && (
               <div
-                className={`banner-grid-sub ${sub1.linkUrl ? 'clickable' : ''}`}
+                key={`sub1-${sub1.id}`}
+                className={`banner-grid-sub banner-fade-anim ${sub1.linkUrl ? 'clickable' : ''}`}
                 onClick={() => handleClick(sub1)}
               >
                 <img src={resolveBannerImg(sub1.imageUrl)} alt={sub1.title} />
                 {sub1.title && (
-                  <div className="banner-overlay">
-                    <h2 className="banner-slide-title">{sub1.title}</h2>
+                  <div className="banner-overlay banner-overlay-sub">
+                    <h2 className="banner-slide-title banner-sub-title">{sub1.title}</h2>
                   </div>
                 )}
               </div>
             )}
             {sub2 && (
               <div
-                className={`banner-grid-sub ${sub2.linkUrl ? 'clickable' : ''}`}
+                key={`sub2-${sub2.id}`}
+                className={`banner-grid-sub banner-fade-anim ${sub2.linkUrl ? 'clickable' : ''}`}
                 onClick={() => handleClick(sub2)}
               >
                 <img src={resolveBannerImg(sub2.imageUrl)} alt={sub2.title} />
                 {sub2.title && (
-                  <div className="banner-overlay">
-                    <h2 className="banner-slide-title">{sub2.title}</h2>
+                  <div className="banner-overlay banner-overlay-sub">
+                    <h2 className="banner-slide-title banner-sub-title">{sub2.title}</h2>
                   </div>
                 )}
               </div>
@@ -123,14 +178,18 @@ export default function BannerSlider({ mode = 'slider' }) {
     );
   }
 
-  // ── SLIDER MODE (mặc định) ──
+  // ── SLIDER MODE (TRANG DANH MỤC): Tự động trượt ngang liên tục mỗi 3 giây ──
   return (
-    <div className="banner-slider">
+    <div
+      className="banner-slider"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+    >
       <div
         className="banner-track"
         style={{ transform: `translateX(-${current * 100}%)` }}
       >
-        {banners.map((banner, idx) => (
+        {banners.map((banner) => (
           <div
             key={banner.id}
             className={`banner-slide ${banner.linkUrl ? 'clickable' : ''}`}
@@ -146,14 +205,19 @@ export default function BannerSlider({ mode = 'slider' }) {
         ))}
       </div>
 
-      {banners.length > 1 && (
+      {len > 1 && (
         <>
-          <button className="banner-nav banner-prev" onClick={prev}>&#8249;</button>
-          <button className="banner-nav banner-next" onClick={next}>&#8250;</button>
+          <button type="button" className="banner-nav banner-prev" onClick={prev}>
+            &#8249;
+          </button>
+          <button type="button" className="banner-nav banner-next" onClick={next}>
+            &#8250;
+          </button>
           <div className="banner-dots">
             {banners.map((_, idx) => (
               <button
                 key={idx}
+                type="button"
                 className={`banner-dot ${idx === current ? 'active' : ''}`}
                 onClick={() => setCurrent(idx)}
               />
