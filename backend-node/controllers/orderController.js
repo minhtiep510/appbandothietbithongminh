@@ -158,6 +158,21 @@ exports.getDetail = async (req, res, next) => {
   }
 };
 
+const ORDER_STATUS_STEP = {
+  pending: 0,
+  processing: 1,
+  shipped: 2,
+  delivered: 3,
+};
+
+const ORDER_STATUS_LABELS = {
+  pending: 'Chờ xác nhận',
+  processing: 'Đang xử lý',
+  shipped: 'Đang giao hàng',
+  delivered: 'Đã giao hàng',
+  cancelled: 'Đã hủy',
+};
+
 exports.updateStatus = async (req, res, next) => {
   try {
     if (!isValidObjectId(req.params.id)) return res.status(404).json({ message: 'Không tìm thấy đơn hàng' });
@@ -167,8 +182,27 @@ exports.updateStatus = async (req, res, next) => {
     const order = await Order.findById(req.params.id);
     if (!order) return res.status(404).json({ message: 'Không tìm thấy đơn hàng' });
 
-    const oldStatus = (order.status || '').toLowerCase();
+    const oldStatus = (order.status || 'pending').toLowerCase();
     const newStatus = newStatusRaw.toLowerCase();
+
+    if (newStatus !== oldStatus) {
+      if (oldStatus === 'delivered' || oldStatus === 'cancelled') {
+        return res.status(400).json({
+          message: `Đơn hàng ở trạng thái "${ORDER_STATUS_LABELS[oldStatus]}" không thể thay đổi trạng thái nữa.`,
+        });
+      }
+
+      if (
+        newStatus !== 'cancelled' &&
+        ORDER_STATUS_STEP[newStatus] !== undefined &&
+        ORDER_STATUS_STEP[oldStatus] !== undefined &&
+        ORDER_STATUS_STEP[newStatus] < ORDER_STATUS_STEP[oldStatus]
+      ) {
+        return res.status(400).json({
+          message: `Không thể chuyển lùi trạng thái từ "${ORDER_STATUS_LABELS[oldStatus]}" quay lại "${ORDER_STATUS_LABELS[newStatus]}".`,
+        });
+      }
+    }
 
     // Hoàn lại tồn kho nếu chuyển sang cancelled
     if (newStatus === 'cancelled' && oldStatus !== 'cancelled') {

@@ -150,8 +150,8 @@ const seed = async () => {
             price: 34990000,
             stockQuantity: 25,
             images: [
-              { imageUrl: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=800&q=80', isMain: true },
-              { imageUrl: 'https://images.unsplash.com/photo-1727093493864-0b616c7e6d69?auto=format&fit=crop&w=800&q=80', isMain: false },
+              { imageUrl: 'https://images.unsplash.com/photo-1696446701796-da61225697cc?auto=format&fit=crop&w=800&q=80', isMain: true },
+              { imageUrl: 'https://images.unsplash.com/photo-1678685888221-cda773a3dcdb?auto=format&fit=crop&w=800&q=80', isMain: false },
             ],
           },
           {
@@ -199,7 +199,7 @@ const seed = async () => {
             price: 32490000,
             stockQuantity: 35,
             images: [
-              { imageUrl: 'https://images.unsplash.com/photo-1695048132832-b41495f12eb4?auto=format&fit=crop&w=800&q=80', isMain: true },
+              { imageUrl: 'https://images.unsplash.com/photo-1678685888221-cda773a3dcdb?auto=format&fit=crop&w=800&q=80', isMain: true },
             ],
           },
           {
@@ -210,7 +210,7 @@ const seed = async () => {
             price: 38490000,
             stockQuantity: 20,
             images: [
-              { imageUrl: 'https://images.unsplash.com/photo-1695048064955-b10f8681f38b?auto=format&fit=crop&w=800&q=80', isMain: true },
+              { imageUrl: 'https://images.unsplash.com/photo-1591337676887-a217a6970a8a?auto=format&fit=crop&w=800&q=80', isMain: true },
             ],
           },
         ],
@@ -272,7 +272,7 @@ const seed = async () => {
             price: 28490000,
             stockQuantity: 28,
             images: [
-              { imageUrl: 'https://images.unsplash.com/photo-1695048133021-be2def43f3b2?auto=format&fit=crop&w=800&q=80', isMain: true },
+              { imageUrl: 'https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=800&q=80', isMain: true },
             ],
           },
           {
@@ -321,7 +321,7 @@ const seed = async () => {
             price: 34490000,
             stockQuantity: 19,
             images: [
-              { imageUrl: 'https://images.unsplash.com/photo-1707227156411-e69746a1d67f?auto=format&fit=crop&w=800&q=80', isMain: true },
+              { imageUrl: 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80', isMain: true },
             ],
           },
         ],
@@ -805,7 +805,7 @@ const seed = async () => {
     const bannersData = [
       {
         title: 'iPhone 16 & 17 Pro Max VN/A — Thu Cũ Đổi Mới Trợ Giá Tới 3 Triệu',
-        imageUrl: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=1400&q=85',
+        imageUrl: 'https://images.unsplash.com/photo-1696446701796-da61225697cc?auto=format&fit=crop&w=1400&q=85',
         linkUrl: `/category/${catMap['iPhone']._id}`,
         isActive: true,
         displayOrder: 1,

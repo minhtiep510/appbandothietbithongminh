@@ -1,10 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Star, ShieldCheck, Truck, RefreshCw, CreditCard, ChevronLeft, ChevronRight, Smartphone, Laptop, Tablet, Watch, Headphones, Monitor, Box, ArrowLeftRight, Check } from 'lucide-react';
-import api from '../../services/api';
+import api, { API_BASE_URL } from '../../services/api';
 import { useCompare } from '../../context/CompareContext';
 import '../../styles/Home.css';
 import BannerSlider from '../../components/BannerSlider';
+
+const FALLBACK_DEVICE_SVG =
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'><rect width='240' height='240' rx='24' fill='%23f5f5f7'/><rect x='76' y='36' width='88' height='168' rx='16' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='4'/><circle cx='120' cy='50' r='3' fill='%2394a3b8'/><rect x='104' y='190' width='32' height='4' rx='2' fill='%2394a3b8'/></svg>";
+
+const resolveProdImg = (url) => {
+  if (!url) return FALLBACK_DEVICE_SVG;
+  return url.startsWith('/') ? `${API_BASE_URL}${url}` : url;
+};
 
 export default function Home() {
   const [products, setProducts] = useState([]);
@@ -169,9 +177,12 @@ export default function Home() {
                   </button>
                   <div className="cps-product-image">
                     <img
-                      src={product.thumbnailUrl || 'https://via.placeholder.com/200'}
+                      src={resolveProdImg(product.thumbnailUrl)}
                       alt={product.name}
-                      onError={(e) => { e.target.src = 'https://via.placeholder.com/200' }}
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = FALLBACK_DEVICE_SVG;
+                      }}
                     />
                   </div>
                   <div className="cps-product-info">
@@ -268,10 +279,13 @@ export default function Home() {
                       </div>
                       <div className="apple-hero-image-wrap">
                         <img
-                          src={product.thumbnailUrl || 'https://via.placeholder.com/400'}
+                          src={resolveProdImg(product.thumbnailUrl)}
                           alt={product.name}
                           className="apple-hero-image"
-                          onError={(e) => { e.target.src = 'https://via.placeholder.com/400' }}
+                          onError={(e) => {
+                            e.target.onerror = null;
+                            e.target.src = FALLBACK_DEVICE_SVG;
+                          }}
                         />
                       </div>
                     </Link>

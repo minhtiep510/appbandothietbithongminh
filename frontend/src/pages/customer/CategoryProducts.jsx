@@ -1,10 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Star, PackageX, ChevronRight, Home, ChevronDown, ArrowLeftRight, Check } from 'lucide-react';
-import api from '../../services/api';
+import api, { API_BASE_URL } from '../../services/api';
 import { useCompare } from '../../context/CompareContext';
 import '../../styles/CategoryProducts.css';
 import BannerSlider from '../../components/BannerSlider';
+
+const FALLBACK_DEVICE_SVG =
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'><rect width='240' height='240' rx='24' fill='%23f5f5f7'/><rect x='76' y='36' width='88' height='168' rx='16' fill='%23ffffff' stroke='%23cbd5e1' stroke-width='4'/><circle cx='120' cy='50' r='3' fill='%2394a3b8'/><rect x='104' y='190' width='32' height='4' rx='2' fill='%2394a3b8'/></svg>";
+
+const resolveProdImg = (url) => {
+  if (!url) return FALLBACK_DEVICE_SVG;
+  return url.startsWith('/') ? `${API_BASE_URL}${url}` : url;
+};
 
 export default function CategoryProducts() {
   const { id } = useParams();
@@ -160,46 +168,58 @@ export default function CategoryProducts() {
                 const compared = isInCompare(product.id);
                 return (
                 <Link to={`/product/${product.id}`} key={product.id} className="cps-product-card-new">
+                  <div className="cps-card-top-bar">
+                    <span className="cps-card-cat-badge">{categoryName}</span>
+                    <button
+                      type="button"
+                      className={`cps-compare-chip-btn ${compared ? 'active' : ''}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        toggleCompare({
+                          ...product,
+                          thumbnailUrl: resolveProdImg(product.thumbnailUrl),
+                          categoryName,
+                        });
+                      }}
+                    >
+                      {compared ? <Check size={13} /> : <ArrowLeftRight size={13} />}
+                      <span>{compared ? 'Đã chọn' : 'So sánh'}</span>
+                    </button>
+                  </div>
+
                   <div className="cps-card-header">
                     <h3 className="cps-product-title">{product.name}</h3>
                   </div>
-                  
+
                   <div className="cps-card-image-wrapper">
-                    <img 
-                      src={product.thumbnailUrl || 'https://via.placeholder.com/200'} 
-                      alt={product.name} 
-                      onError={(e) => { e.target.src = 'https://via.placeholder.com/200' }}
+                    <img
+                      src={resolveProdImg(product.thumbnailUrl)}
+                      alt={product.name}
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = FALLBACK_DEVICE_SVG;
+                      }}
                     />
-                    <div className="cps-learn-more">Tìm hiểu sâu hơn</div>
+                    <div className="cps-learn-more">Xem chi tiết</div>
                   </div>
-                  
+
                   <div className="cps-card-footer">
                     <div className="cps-price-text">
-                      Từ {new Intl.NumberFormat('vi-VN').format(product.startingPrice || product.price || 0)}đ
+                      <span className="cps-price-prefix">Giá chỉ từ</span>
+                      <span className="cps-price-amount">
+                        {new Intl.NumberFormat('vi-VN').format(product.startingPrice || product.price || 0)} đ
+                      </span>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <button
-                        type="button"
-                        className={`cps-compare-chip-btn ${compared ? 'active' : ''}`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          toggleCompare({ ...product, categoryName });
-                        }}
-                      >
-                        {compared ? <Check size={13} /> : <ArrowLeftRight size={13} />}
-                        <span>{compared ? 'Đã chọn' : 'So sánh'}</span>
-                      </button>
-                      <button 
-                        className="cps-buy-btn"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          navigate(`/product/${product.id}`);
-                        }}
-                      >
-                        Mua
-                      </button>
-                    </div>
+                    <button
+                      className="cps-buy-btn"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigate(`/product/${product.id}`);
+                      }}
+                    >
+                      Mua
+                    </button>
                   </div>
                 </Link>
               );

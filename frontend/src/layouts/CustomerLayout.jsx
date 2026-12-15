@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, Link, useNavigate } from 'react-router-dom';
 import { ShoppingCart, User, LogOut, Search, MapPin, PhoneCall, X, ArrowLeftRight } from 'lucide-react';
-import api from '../services/api';
+import api, { API_BASE_URL } from '../services/api';
 import { useCompare } from '../context/CompareContext';
 import CompareFloatingBar from '../components/CompareFloatingBar';
 import '../styles/CustomerLayout.css';
@@ -150,7 +150,10 @@ export default function CustomerLayout() {
                       const originalPrice = discountPrice > 0 ? discountPrice + 1000000 : 0;
                       return (
                         <div key={product.id} className="suggestion-item" onClick={() => handleProductClick(product.id)}>
-                          <img src={product.thumbnailUrl || 'https://via.placeholder.com/50'} alt={product.name} />
+                          <img
+                            src={product.thumbnailUrl ? (product.thumbnailUrl.startsWith('/') ? `${API_BASE_URL}${product.thumbnailUrl}` : product.thumbnailUrl) : 'https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=120&q=80'}
+                            alt={product.name}
+                          />
                           <div className="suggestion-info">
                             <h4>{product.name} | Chính hãng</h4>
                             <div className="suggestion-price">

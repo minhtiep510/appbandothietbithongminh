@@ -5,6 +5,28 @@ import api from '../../services/api';
 import { useToast } from '../../components/Toast';
 import { useConfirm } from '../../components/ConfirmDialog';
 
+const STATUS_STEP = {
+  pending: 0,
+  processing: 1,
+  shipped: 2,
+  delivered: 3,
+};
+
+const STATUS_OPTIONS = [
+  { value: 'pending', label: 'Chờ xác nhận (Pending)' },
+  { value: 'processing', label: 'Đang xử lý (Processing)' },
+  { value: 'shipped', label: 'Đang giao (Shipped)' },
+  { value: 'delivered', label: 'Đã giao (Delivered)' },
+  { value: 'cancelled', label: 'Đã hủy (Cancelled)' },
+];
+
+const isStatusOptionDisabled = (currentStatus, targetOption) => {
+  const curr = (currentStatus || 'pending').toLowerCase();
+  if (curr === 'delivered' || curr === 'cancelled') return targetOption !== curr;
+  if (targetOption === 'cancelled') return false;
+  return (STATUS_STEP[targetOption] ?? 0) < (STATUS_STEP[curr] ?? 0);
+};
+
 export default function OrderManagement() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -63,7 +85,7 @@ export default function OrderManagement() {
       }
     } catch (err) {
       console.error('Lỗi khi cập nhật trạng thái:', err);
-      toast.error('Không thể cập nhật trạng thái.');
+      toast.error(err.response?.data?.message || 'Không thể cập nhật trạng thái.');
     }
   };
 
@@ -144,11 +166,11 @@ export default function OrderManagement() {
               style={{ width: '200px' }}
             >
               <option value="">Tất cả trạng thái</option>
-              <option value="pending">Pending (Chờ xử lý)</option>
-              <option value="processing">Processing (Đang xử lý)</option>
-              <option value="shipped">Shipped (Đang giao)</option>
-              <option value="delivered">Delivered (Đã giao)</option>
-              <option value="cancelled">Cancelled (Đã hủy)</option>
+              <option value="pending">Chờ xác nhận (Pending)</option>
+              <option value="processing">Đang xử lý (Processing)</option>
+              <option value="shipped">Đang giao (Shipped)</option>
+              <option value="delivered">Đã giao (Delivered)</option>
+              <option value="cancelled">Đã hủy (Cancelled)</option>
             </select>
           </div>
         </div>
@@ -211,11 +233,15 @@ export default function OrderManagement() {
                             opacity: (order.status?.toLowerCase() === 'delivered' || order.status?.toLowerCase() === 'cancelled') ? 0.8 : 1
                           }}
                         >
-                          <option value="pending">Pending</option>
-                          <option value="processing">Processing</option>
-                          <option value="shipped">Shipped</option>
-                          <option value="delivered">Delivered</option>
-                          <option value="cancelled">Cancelled</option>
+                          {STATUS_OPTIONS.map((opt) => {
+                            const disabled = isStatusOptionDisabled(order.status, opt.value);
+                            if (disabled) return null;
+                            return (
+                              <option key={opt.value} value={opt.value}>
+                                {opt.label}
+                              </option>
+                            );
+                          })}
                         </select>
                       </td>
                       <td>
@@ -345,11 +371,15 @@ export default function OrderManagement() {
                         className="admin-form-select"
                         style={{ padding: '0.25rem 0.5rem', width: 'auto' }}
                       >
-                        <option value="pending">Pending</option>
-                        <option value="processing">Processing</option>
-                        <option value="shipped">Shipped</option>
-                        <option value="delivered">Delivered</option>
-                        <option value="cancelled">Cancelled</option>
+                        {STATUS_OPTIONS.map((opt) => {
+                          const disabled = isStatusOptionDisabled(selectedOrder.status, opt.value);
+                          if (disabled) return null;
+                          return (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          );
+                        })}
                       </select>
                     )}
                   </div>
