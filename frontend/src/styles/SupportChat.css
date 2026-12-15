@@ -442,3 +442,25 @@
     height: 520px;
   }
 }
+
+@media (max-width: 600px) {
+  .sup-chat-main {
+    height: 70vh;
+    min-height: 420px;
+  }
+  .sup-chat-header {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px;
+  }
+  .sup-msg-bubble {
+    max-width: 88%;
+  }
+  .sup-quick-replies {
+    padding: 8px 10px;
+  }
+  .sup-chat-input-bar {
+    padding: 10px;
+    gap: 8px;
+  }
+}
