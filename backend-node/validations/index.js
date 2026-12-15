@@ -9,6 +9,7 @@ const order = require('./orderValidation');
 const coupon = require('./couponValidation');
 const banner = require('./bannerValidation');
 const dashboard = require('./dashboardValidation');
+const chat = require('./chatValidation');
 
 module.exports = {
   common,
@@ -22,4 +23,5 @@ module.exports = {
   coupon,
   banner,
   dashboard,
+  chat,
 };

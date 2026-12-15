@@ -18,6 +18,7 @@ const bannerCtrl = require('../controllers/bannerController');
 const dashboardCtrl = require('../controllers/dashboardController');
 const sepayCtrl = require('../controllers/sepayController');
 const uploadCtrl = require('../controllers/uploadController');
+const chatCtrl = require('../controllers/chatController');
 
 // 1. Auth
 router.post('/Auth/login', validate(v.auth.loginSchema), authCtrl.login);
@@ -238,5 +239,8 @@ router.get('/Sepay/check-status/:orderId', validate({ params: v.common.sepayOrde
 // 12. Upload (AdminOnly)
 router.post('/Upload', authorizePolicy('AdminOnly'), upload.single('file'), uploadCtrl.uploadImage);
 router.post('/Upload/multiple', authorizePolicy('AdminOnly'), upload.array('files', 10), uploadCtrl.uploadMultipleImages);
+
+// 13. AI Shopping Assistant Chat (Guest + Logged-in Users)
+router.post('/Chat/ask', validate({ body: v.chat.askChatSchema }), chatCtrl.askAssistant);
 
 module.exports = router;

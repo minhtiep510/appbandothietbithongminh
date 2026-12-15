@@ -4,6 +4,7 @@ import { ShoppingCart, User, LogOut, Search, MapPin, PhoneCall, X, ArrowLeftRigh
 import api, { API_BASE_URL } from '../services/api';
 import { useCompare } from '../context/CompareContext';
 import CompareFloatingBar from '../components/CompareFloatingBar';
+import AIChatBox from '../components/AIChatBox';
 import '../styles/CustomerLayout.css';
 
 export default function CustomerLayout() {
@@ -223,6 +224,9 @@ export default function CustomerLayout() {
 
       {/* Floating Product Comparison Tray */}
       <CompareFloatingBar />
+
+      {/* Floating Real-time AI Shopping Assistant */}
+      <AIChatBox />
 
       {/* Footer */}
       <footer className="cps-footer">
