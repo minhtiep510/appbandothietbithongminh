@@ -145,7 +145,17 @@ exports.verifyEmail = async (req, res, next) => {
     user.otpExpiresAt = null;
     await user.save();
 
-    return res.json({ message: 'Xác thực email thành công.' });
+    const token = generateToken(user);
+    return res.json({
+      message: 'Xác thực email thành công.',
+      token,
+      user: {
+        id: user._id.toString(),
+        fullName: user.fullName,
+        email: user.email,
+        role: user.role,
+      },
+    });
   } catch (err) {
     next(err);
   }

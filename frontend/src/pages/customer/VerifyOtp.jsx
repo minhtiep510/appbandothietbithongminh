@@ -77,11 +77,24 @@ export default function VerifyOtp() {
     setLoading(true);
 
     try {
-      await api.post('/Auth/verify-email', { email, otp: finalOtp });
-      setMsg('Xác thực thành công! Đang chuyển hướng...');
-      setTimeout(() => {
-        navigate('/login');
-      }, 2000);
+      const res = await api.post('/Auth/verify-email', { email, otp: finalOtp });
+      if (res.data?.token && res.data?.user) {
+        localStorage.setItem('token', res.data.token);
+        localStorage.setItem('user', JSON.stringify(res.data.user));
+        window.dispatchEvent(new Event('cartUpdated'));
+        setMsg('Xác thực thành công! Đang đăng nhập...');
+        const role = (res.data.user.role || '').toLowerCase();
+        setTimeout(() => {
+          if (role === 'admin') navigate('/admin/dashboard', { replace: true });
+          else if (role === 'staff') navigate('/admin/workspace', { replace: true });
+          else navigate('/', { replace: true });
+        }, 800);
+      } else {
+        setMsg('Xác thực thành công! Đang chuyển hướng...');
+        setTimeout(() => {
+          navigate('/login');
+        }, 1500);
+      }
     } catch (err) {
       setError(err.response?.data?.message || 'Mã OTP không chính xác hoặc đã hết hạn.');
     } finally {
