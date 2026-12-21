@@ -226,16 +226,19 @@ export default function Checkout() {
 
     try {
       setCheckingOut(true);
+      const selectedCartItemIds = (cart?.items || []).map((i) => i.id).filter(Boolean);
       const res = await api.post('/Order/checkout', {
         shippingAddress: fullAddress,
         phone,
         paymentMethod,
         shippingFee,
-        couponCode: appliedCoupon ? appliedCoupon.code : null
+        couponCode: appliedCoupon ? appliedCoupon.code : null,
+        cartItemIds: selectedCartItemIds.length > 0 ? selectedCartItemIds : undefined,
       });
 
       const orderId = res.data?.orderId;
       sessionStorage.removeItem('checkoutItemIds');
+      window.dispatchEvent(new Event('cartUpdated'));
 
       // Nếu khách chọn chuyển khoản qua VietQR
       if ((paymentMethod === 'VietQR' || paymentMethod === 'BankTransfer') && orderId) {

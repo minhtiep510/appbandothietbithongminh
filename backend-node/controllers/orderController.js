@@ -300,18 +300,32 @@ exports.remove = async (req, res, next) => {
 
 exports.checkout = async (req, res, next) => {
   try {
-    const { shippingAddress, phone, paymentMethod = 'COD', shippingFee = 0, couponCode } = req.body;
+    const { shippingAddress, phone, paymentMethod = 'COD', shippingFee = 0, couponCode, cartItemIds } = req.body;
     const cart = await Cart.findOne({ userId: req.user.id });
 
     if (!cart || !cart.items || cart.items.length === 0) {
       return res.status(400).json({ message: 'Giỏ hàng trống' });
     }
 
+    // Chỉ lấy những sản phẩm khách hàng đã tích chọn trong giỏ (nếu có truyền cartItemIds)
+    let itemsToCheckout = cart.items;
+    if (Array.isArray(cartItemIds) && cartItemIds.length > 0) {
+      const selectedSet = new Set(cartItemIds.map((id) => String(id)));
+      itemsToCheckout = cart.items.filter(
+        (item) =>
+          selectedSet.has(item._id.toString()) ||
+          (item.productVariantId && selectedSet.has(item.productVariantId.toString()))
+      );
+      if (itemsToCheckout.length === 0) {
+        return res.status(400).json({ message: 'Không tìm thấy sản phẩm đã chọn trong giỏ hàng.' });
+      }
+    }
+
     // 1. Kiểm tra tồn kho & chuẩn bị chi tiết đơn hàng
     const orderItems = [];
     let subTotal = 0;
 
-    for (const item of cart.items) {
+    for (const item of itemsToCheckout) {
       const product = await Product.findById(item.productId);
       const variant = product?.variants.id(item.productVariantId);
       if (!product || !variant) {
@@ -416,8 +430,9 @@ exports.checkout = async (req, res, next) => {
       await couponDoc.save();
     }
 
-    // 6. Làm trống giỏ hàng
-    cart.items = [];
+    // 6. Chỉ xóa những sản phẩm đã đặt hàng khỏi giỏ (giữ lại sản phẩm chưa chọn mua)
+    const checkedOutIdSet = new Set(itemsToCheckout.map((i) => i._id.toString()));
+    cart.items = cart.items.filter((i) => !checkedOutIdSet.has(i._id.toString()));
     await cart.save();
 
     // 7. Gửi email hóa đơn xác nhận đơn hàng bất đồng bộ (không làm chậm phản hồi Checkout)

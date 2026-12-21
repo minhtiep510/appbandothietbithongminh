@@ -61,6 +61,10 @@ const checkoutSchema = Joi.object({
   couponCode: Joi.string().trim().max(50).allow('', null).optional().messages({
     'string.max': 'Mã giảm giá không được vượt quá 50 ký tự.',
   }),
+  cartItemIds: Joi.array().items(Joi.string().trim().min(1)).min(1).optional().messages({
+    'array.base': 'Danh sách sản phẩm thanh toán không hợp lệ.',
+    'array.min': 'Vui lòng chọn ít nhất 1 sản phẩm để thanh toán.',
+  }),
 });
 
 // Hỗ trợ cả JSON string primitive ("processing") lẫn JSON object ({ status: "processing" })
