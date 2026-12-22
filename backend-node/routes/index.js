@@ -27,6 +27,7 @@ router.post('/Auth/register', validate(v.auth.registerSchema), authCtrl.register
 router.post('/Auth/verify-email', validate(v.auth.verifyEmailSchema), authCtrl.verifyEmail);
 router.post('/Auth/resend-otp', validate(v.auth.emailOnlySchema), authCtrl.resendOtp);
 router.post('/Auth/forgot-password', validate(v.auth.emailOnlySchema), authCtrl.forgotPassword);
+router.post('/Auth/verify-reset-otp', validate(v.auth.verifyEmailSchema), authCtrl.verifyResetOtp);
 router.post('/Auth/reset-password', validate(v.auth.resetPasswordSchema), authCtrl.resetPassword);
 
 // 2. User (AdminOnly)

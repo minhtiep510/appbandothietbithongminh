@@ -65,6 +65,12 @@ exports.changePassword = async (req, res, next) => {
       });
     }
 
+    if (oldPassword === newPassword) {
+      return res.status(400).json({
+        message: 'Mật khẩu mới phải khác mật khẩu hiện tại.',
+      });
+    }
+
     user.passwordHash = await bcrypt.hash(newPassword, 10);
     await user.save();
 

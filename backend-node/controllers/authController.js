@@ -207,6 +207,24 @@ exports.forgotPassword = async (req, res, next) => {
   }
 };
 
+exports.verifyResetOtp = async (req, res, next) => {
+  try {
+    const { email, otp } = req.body;
+    const user = await User.findOne({ email: (email || '').trim().toLowerCase() });
+    if (!user) {
+      return res.status(400).json({ message: 'Tài khoản không tồn tại' });
+    }
+
+    if (!user.otpCode || user.otpCode !== String(otp).trim() || !user.otpExpiresAt || user.otpExpiresAt < new Date()) {
+      return res.status(400).json({ message: 'Mã OTP không hợp lệ hoặc đã hết hạn' });
+    }
+
+    return res.json({ message: 'Mã OTP hợp lệ.' });
+  } catch (err) {
+    next(err);
+  }
+};
+
 exports.resetPassword = async (req, res, next) => {
   try {
     const { email, otp, newPassword } = req.body;
@@ -224,6 +242,7 @@ exports.resetPassword = async (req, res, next) => {
     }
 
     user.passwordHash = await bcrypt.hash(newPassword, 10);
+    user.emailConfirmed = true;
     user.otpCode = null;
     user.otpExpiresAt = null;
     await user.save();

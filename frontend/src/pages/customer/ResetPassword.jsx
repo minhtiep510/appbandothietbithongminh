@@ -39,8 +39,8 @@ export default function ResetPassword() {
 
     setLoading(true);
     try {
-      // Verify OTP using the existing verify-email endpoint which checks the exact same token
-      await api.post('/Auth/verify-email', { email: email.trim(), otp: otp.trim() });
+      // Kiểm tra OTP hợp lệ mà chưa xóa OTP để bước 2 (reset-password) xác thực và tiêu thụ OTP
+      await api.post('/Auth/verify-reset-otp', { email: email.trim(), otp: otp.trim() });
       setStep(2); // OTP is valid, proceed to password reset
     } catch (err) {
       setError(err.response?.data?.message || 'Mã OTP không đúng hoặc đã hết hạn.');
