@@ -27,6 +27,7 @@ export default function UserManagement() {
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
+    password: '',
     phoneNumber: '',
     address: '',
     role: 'User'
@@ -69,6 +70,7 @@ export default function UserManagement() {
       setFormData({
         fullName: user.fullName || '',
         email: user.email || '',
+        password: '',
         phoneNumber: user.phoneNumber || '',
         address: user.address || '',
         role: user.role || 'User'
@@ -78,6 +80,7 @@ export default function UserManagement() {
       setFormData({
         fullName: '',
         email: '',
+        password: '',
         phoneNumber: '',
         address: '',
         role: 'User'
@@ -90,11 +93,16 @@ export default function UserManagement() {
     e.preventDefault();
     try {
       if (editingId) {
-        await api.put(`/User/${editingId}`, formData);
+        const { password: _unused, ...updatePayload } = formData;
+        await api.put(`/User/${editingId}`, updatePayload);
         toast.success('Cập nhật người dùng thành công!');
       } else {
+        if (!formData.password || formData.password.length < 6) {
+          toast.error('Mật khẩu phải có ít nhất 6 ký tự.');
+          return;
+        }
         await api.post('/User', formData);
-        toast.success('Thêm người dùng thành công!');
+        toast.success('Thêm người dùng thành công (đã tự động xác thực OTP)!');
       }
       setShowModal(false);
       fetchUsers();
@@ -313,6 +321,23 @@ export default function UserManagement() {
                     disabled={!!editingId}
                   />
                 </div>
+                {!editingId && (
+                  <div className="admin-form-group">
+                    <label className="admin-form-label">Mật khẩu *</label>
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      value={formData.password}
+                      onChange={e => setFormData({ ...formData, password: e.target.value })}
+                      className="admin-form-input"
+                      placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)"
+                    />
+                    <small style={{ display: 'block', marginTop: '4px', color: '#64748b', fontSize: '0.78rem' }}>
+                      Tài khoản do Admin tạo sẽ tự động xác thực OTP (emailConfirmed = true) và đăng nhập được ngay.
+                    </small>
+                  </div>
+                )}
                 <div className="admin-form-group">
                   <label className="admin-form-label">Số điện thoại</label>
                   <input
