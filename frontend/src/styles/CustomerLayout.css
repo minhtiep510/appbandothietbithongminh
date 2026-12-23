@@ -212,38 +212,53 @@
   
   .cps-footer {
     background: #fff;
-    border-top: 1px solid var(--cps-border);
-    padding: 40px 0 20px;
-    margin-top: 40px;
+    border-top: 3px solid var(--cps-red);
+    background-color: #ffffff;
+    padding: 44px 0 22px;
+    margin-top: 48px;
   }
 
   .footer-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0;
-    margin-bottom: 30px;
+    grid-template-columns: 1.35fr 1fr 1fr 1.15fr;
+    gap: 28px;
+    margin-bottom: 32px;
+    padding: 0 20px;
   }
 
   .footer-col {
-    padding: 0 20px;
-    border-right: 1px solid var(--cps-border);
-  }
-
-  .footer-col:last-child {
+    padding: 0;
     border-right: none;
   }
 
-  .footer-col h3 {
-    font-size: 1.1rem;
-    font-weight: 600;
-    margin-bottom: 20px;
-    color: #000;
+  .footer-brand-logo {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--cps-red);
+    letter-spacing: -0.02em;
+    margin-bottom: 10px;
   }
 
-  .footer-col p {
-    font-size: 0.9rem;
-    color: var(--cps-text);
-    margin-bottom: 8px;
+  .footer-brand-desc {
+    font-size: 0.88rem;
+    color: #515154;
+    line-height: 1.6;
+    margin: 0 0 14px;
+  }
+
+  .footer-contact-list p {
+    font-size: 0.85rem;
+    color: #374151;
+    margin: 0 0 6px;
+  }
+
+  .footer-col h3 {
+    font-size: 0.96rem;
+    font-weight: 700;
+    margin: 0 0 14px;
+    color: #1d1d1f;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
   }
 
   .footer-col ul {
@@ -253,28 +268,87 @@
   }
 
   .footer-col ul li {
-    margin-bottom: 15px;
+    margin-bottom: 10px;
+    font-size: 0.88rem;
+    color: #515154;
   }
 
   .footer-col ul li a {
-    color: #4b4b4b;
+    color: #4b5563;
     text-decoration: none;
-    font-size: 0.9rem;
-    transition: color 0.2s;
+    font-size: 0.88rem;
+    transition: color 0.18s ease, padding-left 0.18s ease;
   }
 
   .footer-col ul li a:hover {
-    color: #000;
-    text-decoration: underline;
+    color: var(--cps-red);
+    padding-left: 3px;
+  }
+
+  .footer-support-note {
+    font-size: 0.85rem;
+    color: #515154;
+    line-height: 1.55;
+    margin: 0 0 12px;
+  }
+
+  .footer-payment-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .footer-pay-badge {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #1d1d1f;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .footer-policy-list li {
+    font-size: 0.83rem !important;
+    color: #6b7280 !important;
+    margin-bottom: 6px !important;
   }
 
   .footer-bottom {
-    text-align: left;
-    padding-top: 20px;
-    border-top: 1px solid var(--cps-border);
-    font-size: 0.85rem;
-    color: #4b4b4b;
-    padding-left: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 18px 20px 0;
+    border-top: 1px solid #e5e7eb;
+    font-size: 0.83rem;
+    color: #6b7280;
+  }
+
+  .footer-bottom-sub {
+    color: #9ca3af;
+  }
+
+  @media (max-width: 960px) {
+    .footer-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+      gap: 22px;
+      padding: 0 14px;
+    }
+    .footer-bottom {
+      padding: 16px 14px 0;
+      flex-direction: column;
+      align-items: flex-start;
+    }
   }
 
   /* Global CPS Primary Button */

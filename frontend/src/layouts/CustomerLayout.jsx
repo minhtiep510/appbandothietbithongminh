@@ -304,45 +304,62 @@ export default function CustomerLayout() {
       <footer className="cps-footer">
         <div className="cps-container">
           <div className="footer-grid">
-            <div className="footer-col">
-              <h3>Mua Sắm & Tìm Hiểu</h3>
-              <ul>
-                <li><Link to="#">Mac</Link></li>
-                <li><Link to="#">iPad</Link></li>
-                <li><Link to="#">iPhone</Link></li>
-                <li><Link to="#">Watch</Link></li>
-                <li><Link to="#">AirPods</Link></li>
-                <li><Link to="#">AirTag</Link></li>
-                <li><Link to="#">Phụ kiện</Link></li>
-              </ul>
+            <div className="footer-col footer-brand-col">
+              <div className="footer-brand-logo">Apple Store</div>
+              <p className="footer-brand-desc">
+                Hệ thống thương mại điện tử kinh doanh điện thoại, laptop, máy tính bảng và phụ kiện công nghệ chính hãng.
+              </p>
+              <div className="footer-contact-list">
+                <p><strong>Hỗ trợ trực tuyến:</strong> Trợ lý AI & Nhân viên CSKH ngay góc dưới màn hình</p>
+                <p><strong>Tích hợp:</strong> So sánh cấu hình, tích điểm Hạng thành viên VIP</p>
+              </div>
             </div>
-            
+
             <div className="footer-col">
-              <h3>Dịch Vụ Apple</h3>
+              <h3>Danh Mục Sản Phẩm</h3>
               <ul>
-                <li><Link to="#">Apple Music</Link></li>
-                <li><Link to="#">Apple TV+</Link></li>
-                <li><Link to="#">Apple Arcade</Link></li>
-                <li><Link to="#">iCloud</Link></li>
-                <li><Link to="#">Apple One</Link></li>
-                <li><Link to="#">Apple Pay</Link></li>
+                {drawerCategories.length > 0 ? (
+                  drawerCategories.map((cat) => (
+                    <li key={`footer-cat-${cat.id}`}>
+                      <Link to={`/category/${cat.id}`}>{cat.name}</Link>
+                    </li>
+                  ))
+                ) : (
+                  <li><Link to="/">Tất cả sản phẩm</Link></li>
+                )}
               </ul>
             </div>
 
             <div className="footer-col">
-              <h3>Hỗ Trợ & Chính Sách</h3>
+              <h3>Mua Sắm & Tài Khoản</h3>
               <ul>
-                <li><Link to="#">Trang chủ Hỗ trợ</Link></li>
-                <li><Link to="#">Bảo hành & Sửa chữa</Link></li>
-                <li><Link to="#">AppleCare+</Link></li>
-                <li><Link to="#">Hỗ trợ thanh toán</Link></li>
-                <li><Link to="#">Tình trạng Đơn hàng</Link></li>
-                <li><Link to="#">Liên hệ với chúng tôi</Link></li>
+                <li><Link to="/">Trang chủ</Link></li>
+                <li><Link to="/cart">Giỏ hàng của bạn</Link></li>
+                <li><Link to="/compare">So sánh sản phẩm</Link></li>
+                <li><Link to={token ? '/account/orders' : '/login'}>Đơn hàng của tôi</Link></li>
+                <li><Link to={token ? '/account/profile' : '/login'}>Hồ sơ & Hạng thành viên</Link></li>
+                {!token && <li><Link to="/register">Đăng ký tài khoản</Link></li>}
+              </ul>
+            </div>
+
+            <div className="footer-col">
+              <h3>Thanh Toán & Tiện Ích</h3>
+              <div className="footer-payment-badges">
+                <span className="footer-pay-badge">VietQR • SePay</span>
+                <span className="footer-pay-badge">COD Nhận hàng</span>
+              </div>
+              <ul className="footer-policy-list">
+                <li>Xác nhận thanh toán VietQR tự động</li>
+                <li>Áp dụng Mã giảm giá (Coupon) & Chiết khấu VIP</li>
+                <li>Xác thực tài khoản OTP & Hóa đơn qua Email</li>
+                <li>Chat trực tuyến realtime với Nhân viên CSKH</li>
               </ul>
             </div>
           </div>
+
           <div className="footer-bottom">
-            &copy; {new Date().getFullYear()} Apple Store. All rights reserved.
+            <span>&copy; {new Date().getFullYear()} Apple Store. All rights reserved.</span>
+            <span className="footer-bottom-sub">Hệ thống bán lẻ thiết bị di động & công nghệ</span>
           </div>
         </div>
       </footer>
