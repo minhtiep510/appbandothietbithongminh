@@ -1959,3 +1959,127 @@ body {
     font-size: 1.55rem;
   }
 }
+
+
+/* ==========================================================================
+   Real Database Coupons Section (Home)
+   ========================================================================== */
+.home-coupons-section {
+  max-width: 1200px;
+  margin: 28px auto 52px;
+  padding: 0 20px;
+}
+
+.home-coupons-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.home-coupon-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: #ffffff;
+  border: 1.5px dashed #fca5a5;
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: 0 4px 14px rgba(215, 0, 24, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.home-coupon-card:hover {
+  transform: translateY(-3px);
+  border-color: #d70018;
+  box-shadow: 0 10px 24px rgba(215, 0, 24, 0.12);
+}
+
+.home-coupon-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.home-coupon-code {
+  align-self: flex-start;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #d70018;
+  background: #fef2f2;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.home-coupon-discount {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #1d1d1f;
+}
+
+.home-coupon-cond {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #6e6e73;
+}
+
+.home-coupon-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  color: #86868b;
+  margin-top: 2px;
+}
+
+.home-coupon-rank {
+  color: #1d4ed8;
+  background: #eff6ff;
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.home-coupon-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: none;
+  background: #d70018;
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.home-coupon-copy-btn:hover {
+  background: #b30014;
+  transform: scale(1.03);
+}
+
+.home-coupon-copy-btn.copied {
+  background: #16a34a;
+}
+
+@media (max-width: 1024px) {
+  .home-coupons-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .home-coupons-section {
+    padding: 0 12px;
+    margin: 18px auto 34px;
+  }
+  .home-coupons-grid {
+    grid-template-columns: 1fr;
+  }
+}
