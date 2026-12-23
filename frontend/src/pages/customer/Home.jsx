@@ -15,7 +15,11 @@ import {
   Sparkles,
   ArrowRight,
   Ticket,
-  Copy
+  Copy,
+  ShieldCheck,
+  Truck,
+  RefreshCw,
+  CreditCard
 } from 'lucide-react';
 import api, { API_BASE_URL } from '../../services/api';
 import { useCompare } from '../../context/CompareContext';
@@ -520,6 +524,40 @@ export default function Home() {
               </div>
             </section>
           ))}
+
+        {/* 8. Cam kết dịch vụ */}
+        <section className="home-commitments-wrap animate-on-scroll">
+          <div className="home-commitments-box">
+            <div className="home-commitment-card">
+              <div className="home-commitment-icon">
+                <ShieldCheck size={32} strokeWidth={1.8} />
+              </div>
+              <h4>Bảo hành 12 tháng</h4>
+              <p>Chính hãng 100%</p>
+            </div>
+            <div className="home-commitment-card">
+              <div className="home-commitment-icon">
+                <Truck size={32} strokeWidth={1.8} />
+              </div>
+              <h4>Giao hàng siêu tốc</h4>
+              <p>Miễn phí toàn quốc</p>
+            </div>
+            <div className="home-commitment-card">
+              <div className="home-commitment-icon">
+                <RefreshCw size={32} strokeWidth={1.8} />
+              </div>
+              <h4>Đổi trả 30 ngày</h4>
+              <p>Lỗi là đổi mới</p>
+            </div>
+            <div className="home-commitment-card">
+              <div className="home-commitment-icon">
+                <CreditCard size={32} strokeWidth={1.8} />
+              </div>
+              <h4>Thanh toán VietQR</h4>
+              <p>Xác nhận tự động 3 giây</p>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );
