@@ -21,6 +21,9 @@
   flex-direction: column;
   background: #fafafa;
   min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
 }
 
 .sup-sidebar-top {
@@ -30,6 +33,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  flex-shrink: 0;
 }
 
 .sup-search-box {
@@ -86,7 +90,28 @@
 
 .sup-thread-list {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.sup-thread-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sup-thread-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sup-thread-list::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+.sup-thread-list::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
 
 .sup-thread-item {
@@ -203,7 +228,9 @@
   flex-direction: column;
   background: #f8fafc;
   min-width: 0;
+  min-height: 0;
   height: 100%;
+  overflow: hidden;
 }
 
 .sup-empty-state {
@@ -226,6 +253,7 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+  flex-shrink: 0;
 }
 
 .sup-cust-meta h3 {
@@ -280,11 +308,33 @@
 /* Messages Stream */
 .sup-messages-stream {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 18px 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 #f1f5f9;
+}
+
+.sup-messages-stream::-webkit-scrollbar {
+  width: 7px;
+}
+
+.sup-messages-stream::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 999px;
+}
+
+.sup-messages-stream::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 999px;
+}
+
+.sup-messages-stream::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
 }
 
 .sup-msg-system {
@@ -365,6 +415,8 @@
   padding: 8px 16px;
   background: #ffffff;
   border-top: 1px solid #f1f5f9;
+  flex-shrink: 0;
+  scrollbar-width: thin;
 }
 
 .sup-quick-chip {
@@ -390,6 +442,7 @@
   padding: 12px 16px;
   background: #ffffff;
   border-top: 1px solid #e5e7eb;
+  flex-shrink: 0;
 }
 
 .sup-reply-input {

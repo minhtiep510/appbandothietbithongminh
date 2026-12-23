@@ -660,13 +660,13 @@ export default function AIChatBox() {
 
             {isLoading && (
               <div className="ai-msg-row assistant">
-                <div className="ai-typing-bubble">
+                <div className="ai-typing-bubble" aria-label="Đang tra cứu">
                   <div className="ai-typing-dots">
                     <span />
                     <span />
                     <span />
                   </div>
-                  <span>{isHumanMode ? 'Đang gửi tin nhắn...' : 'AI đang tra cứu kho...'}</span>
+                  {isHumanMode && <span>Đang gửi tin nhắn...</span>}
                 </div>
               </div>
             )}
