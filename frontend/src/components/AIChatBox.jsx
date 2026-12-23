@@ -10,6 +10,8 @@ import {
   Headphones,
   Bot,
   Inbox,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import api, { API_BASE_URL } from '../services/api';
 import { getSupportSocket, joinCustomerSupportRoom } from '../services/supportSocket';
@@ -120,6 +122,20 @@ export default function AIChatBox() {
 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
+  const suggestionsRef = useRef(null);
+
+  const scrollSuggestions = (dir) => {
+    if (!suggestionsRef.current) return;
+    suggestionsRef.current.scrollBy({ left: dir === 'left' ? -180 : 180, behavior: 'smooth' });
+  };
+
+  const handleSuggestionsWheel = (e) => {
+    if (!suggestionsRef.current) return;
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      suggestionsRef.current.scrollLeft += e.deltaY;
+    }
+  };
 
   // Load isolated AI chat history whenever userScopeId changes (e.g. login/logout)
   useEffect(() => {
@@ -676,18 +692,40 @@ export default function AIChatBox() {
 
           {/* Quick Suggestions Strip (AI Mode only) */}
           {!isHumanMode && suggestions.length > 0 && (
-            <div className="ai-chat-suggestions">
-              {suggestions.map((sug, idx) => (
-                <button
-                  key={`${sug}-${idx}`}
-                  type="button"
-                  className="ai-suggestion-chip"
-                  disabled={isLoading}
-                  onClick={() => sendMessage(sug)}
-                >
-                  {sug}
-                </button>
-              ))}
+            <div className="ai-chat-suggestions-wrap">
+              <button
+                type="button"
+                className="ai-sug-scroll-btn"
+                onClick={() => scrollSuggestions('left')}
+                aria-label="Cuộn trái câu hỏi gợi ý"
+              >
+                <ChevronLeft size={14} />
+              </button>
+              <div
+                className="ai-chat-suggestions"
+                ref={suggestionsRef}
+                onWheel={handleSuggestionsWheel}
+              >
+                {suggestions.map((sug, idx) => (
+                  <button
+                    key={`${sug}-${idx}`}
+                    type="button"
+                    className="ai-suggestion-chip"
+                    disabled={isLoading}
+                    onClick={() => sendMessage(sug)}
+                  >
+                    {sug}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="ai-sug-scroll-btn"
+                onClick={() => scrollSuggestions('right')}
+                aria-label="Cuộn phải câu hỏi gợi ý"
+              >
+                <ChevronRight size={14} />
+              </button>
             </div>
           )}
 

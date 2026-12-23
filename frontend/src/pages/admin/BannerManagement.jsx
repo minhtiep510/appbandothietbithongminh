@@ -6,10 +6,14 @@ import { useConfirm } from '../../components/ConfirmDialog';
 
 export default function BannerManagement() {
   const [banners, setBanners] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [linkType, setLinkType] = useState('none');
+  const [productSearch, setProductSearch] = useState('');
   const toast = useToast();
   const confirm = useConfirm();
   const isAdmin = (() => {
@@ -39,24 +43,86 @@ export default function BannerManagement() {
     }
   };
 
-  useEffect(() => { fetchBanners(); }, []);
+  useEffect(() => {
+    fetchBanners();
+    Promise.all([
+      api.get('/Product?page=1&pageSize=200'),
+      api.get('/Category?page=1&pageSize=100'),
+    ])
+      .then(([prodRes, catRes]) => {
+        const pList = prodRes.data?.items || (Array.isArray(prodRes.data) ? prodRes.data : []);
+        const cList = catRes.data?.items || (Array.isArray(catRes.data) ? catRes.data : []);
+        setProducts(pList);
+        setCategories(cList);
+      })
+      .catch(() => {});
+  }, []);
+
+  const detectLinkType = (url) => {
+    if (!url || !url.trim()) return 'none';
+    if (url.startsWith('/product/')) return 'product';
+    if (url.startsWith('/category/')) return 'category';
+    return 'custom';
+  };
+
+  const formatLinkLabel = (url) => {
+    if (!url) return '-';
+    if (url.startsWith('/product/')) {
+      const pid = url.replace('/product/', '').split('?')[0];
+      const found = products.find((p) => String(p.id) === String(pid));
+      return found ? `Sản phẩm: ${found.name}` : url;
+    }
+    if (url.startsWith('/category/')) {
+      const cid = url.replace('/category/', '').split('?')[0];
+      const found = categories.find((c) => String(c.id) === String(cid));
+      return found ? `Danh mục: ${found.name}` : url;
+    }
+    return url;
+  };
 
   const handleOpenModal = (banner = null) => {
+    setProductSearch('');
     if (banner) {
       setEditingId(banner.id);
+      const url = banner.linkUrl || '';
+      setLinkType(detectLinkType(url));
       setFormData({
         title: banner.title || '',
         imageUrl: banner.imageUrl || '',
-        linkUrl: banner.linkUrl || '',
+        linkUrl: url,
         isActive: banner.isActive,
         displayOrder: banner.displayOrder || 0
       });
     } else {
       setEditingId(null);
+      setLinkType('none');
       setFormData({ title: '', imageUrl: '', linkUrl: '', isActive: true, displayOrder: 0 });
     }
     setShowModal(true);
   };
+
+  const handleLinkTypeChange = (nextType) => {
+    setLinkType(nextType);
+    setProductSearch('');
+    if (nextType === 'none') {
+      setFormData((prev) => ({ ...prev, linkUrl: '' }));
+    } else if (nextType === 'product') {
+      const firstId = products[0]?.id;
+      setFormData((prev) => ({ ...prev, linkUrl: firstId ? `/product/${firstId}` : '' }));
+    } else if (nextType === 'category') {
+      const firstId = categories[0]?.id;
+      setFormData((prev) => ({ ...prev, linkUrl: firstId ? `/category/${firstId}` : '' }));
+    } else if (nextType === 'custom') {
+      setFormData((prev) => ({
+        ...prev,
+        linkUrl: prev.linkUrl.startsWith('/product/') || prev.linkUrl.startsWith('/category/') ? '' : prev.linkUrl,
+      }));
+    }
+  };
+
+  const filteredProducts = productSearch.trim()
+    ? products.filter((p) => p.name.toLowerCase().includes(productSearch.trim().toLowerCase()))
+    : products;
 
   const handleUpload = async (e) => {
     const file = e.target.files[0];
@@ -161,8 +227,11 @@ export default function BannerManagement() {
                         />
                       </td>
                       <td><strong>{banner.title || '-'}</strong></td>
-                      <td style={{ color: 'var(--text-muted)', fontSize: '0.85rem', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {banner.linkUrl || '-'}
+                      <td
+                        style={{ color: 'var(--text-muted)', fontSize: '0.85rem', maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                        title={banner.linkUrl || ''}
+                      >
+                        {formatLinkLabel(banner.linkUrl)}
                       </td>
                       <td>{banner.displayOrder}</td>
                       <td>
@@ -239,14 +308,73 @@ export default function BannerManagement() {
                 </div>
 
                 <div className="admin-form-group">
-                  <label className="admin-form-label">Link khi click (tuỳ chọn)</label>
-                  <input
-                    type="text"
+                  <label className="admin-form-label">Đích đến khi click banner</label>
+                  <select
                     className="admin-form-input"
-                    value={formData.linkUrl}
-                    onChange={e => setFormData({ ...formData, linkUrl: e.target.value })}
-                    placeholder="Ví dụ: /category/1 hoặc https://..."
-                  />
+                    value={linkType}
+                    onChange={(e) => handleLinkTypeChange(e.target.value)}
+                    style={{ marginBottom: linkType !== 'none' ? 10 : 0 }}
+                  >
+                    <option value="none">Không gắn link</option>
+                    <option value="product">Trỏ tới Sản phẩm cụ thể</option>
+                    <option value="category">Trỏ tới Danh mục sản phẩm</option>
+                    <option value="custom">Link tự nhập (URL ngoài / tùy chỉnh)</option>
+                  </select>
+
+                  {linkType === 'product' && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      <input
+                        type="text"
+                        className="admin-form-input"
+                        value={productSearch}
+                        onChange={(e) => setProductSearch(e.target.value)}
+                        placeholder="Tìm nhanh tên sản phẩm..."
+                      />
+                      <select
+                        className="admin-form-input"
+                        value={formData.linkUrl}
+                        onChange={(e) => setFormData({ ...formData, linkUrl: e.target.value })}
+                      >
+                        <option value="">-- Chọn sản phẩm --</option>
+                        {filteredProducts.map((p) => (
+                          <option key={p.id} value={`/product/${p.id}`}>
+                            {p.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {linkType === 'category' && (
+                    <select
+                      className="admin-form-input"
+                      value={formData.linkUrl}
+                      onChange={(e) => setFormData({ ...formData, linkUrl: e.target.value })}
+                    >
+                      <option value="">-- Chọn danh mục --</option>
+                      {categories.map((c) => (
+                        <option key={c.id} value={`/category/${c.id}`}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+
+                  {linkType === 'custom' && (
+                    <input
+                      type="text"
+                      className="admin-form-input"
+                      value={formData.linkUrl}
+                      onChange={(e) => setFormData({ ...formData, linkUrl: e.target.value })}
+                      placeholder="Ví dụ: https://... hoặc /product/..."
+                    />
+                  )}
+
+                  {formData.linkUrl && (
+                    <div style={{ marginTop: 6, fontSize: '0.78rem', color: '#64748b' }}>
+                      Đường dẫn lưu: <code>{formData.linkUrl}</code>
+                    </div>
+                  )}
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>

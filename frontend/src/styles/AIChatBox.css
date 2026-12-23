@@ -485,23 +485,66 @@
 }
 
 /* Quick Suggestions Strip */
-.ai-chat-suggestions {
+.ai-chat-suggestions-wrap {
   display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding: 8px 12px;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px 4px;
   background: #ffffff;
   border-top: 1px solid #f1f1f4;
   flex-shrink: 0;
 }
 
+.ai-sug-scroll-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  color: #4b5563;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  transition: all 0.16s ease;
+}
+
+.ai-sug-scroll-btn:hover {
+  border-color: #d70018;
+  color: #d70018;
+  background: #fff5f5;
+}
+
+.ai-chat-suggestions {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 #f1f5f9;
+}
+
 .ai-chat-suggestions::-webkit-scrollbar {
-  height: 3px;
+  height: 6px;
+}
+
+.ai-chat-suggestions::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 999px;
 }
 
 .ai-chat-suggestions::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.12);
+  background: #cbd5e1;
   border-radius: 999px;
+}
+
+.ai-chat-suggestions::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
 
 .ai-suggestion-chip {
