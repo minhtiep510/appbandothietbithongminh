@@ -1,9 +1,9 @@
 param(
     [string]$VpsIp = "103.56.160.225",
     [string]$VpsUser = "root",
-    [string]$SiteUrl = "http://mobilestore-tiep.duckdns.org",
+    [string]$SiteUrl = "https://mobilestore-tiep.duckdns.org",
     [string]$ServerName = "mobilestore-tiep.duckdns.org",
-    [int]$SshPort = 22
+    [int]$SshPort = 24700
 )
 
 $ErrorActionPreference = "Stop"

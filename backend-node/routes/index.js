@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 
 const { verifyToken, authorizePolicy } = require('../middlewares/authMiddleware');
+const { otpSendRateLimit, otpVerifyRateLimit, loginRateLimit } = require('../middlewares/rateLimitMiddleware');
 const upload = require('../middlewares/uploadMiddleware');
 const validate = require('../middlewares/validateMiddleware');
 const v = require('../validations');
@@ -22,13 +23,13 @@ const chatCtrl = require('../controllers/chatController');
 const supportCtrl = require('../controllers/supportController');
 
 // 1. Auth
-router.post('/Auth/login', validate(v.auth.loginSchema), authCtrl.login);
-router.post('/Auth/register', validate(v.auth.registerSchema), authCtrl.register);
-router.post('/Auth/verify-email', validate(v.auth.verifyEmailSchema), authCtrl.verifyEmail);
-router.post('/Auth/resend-otp', validate(v.auth.emailOnlySchema), authCtrl.resendOtp);
-router.post('/Auth/forgot-password', validate(v.auth.emailOnlySchema), authCtrl.forgotPassword);
-router.post('/Auth/verify-reset-otp', validate(v.auth.verifyEmailSchema), authCtrl.verifyResetOtp);
-router.post('/Auth/reset-password', validate(v.auth.resetPasswordSchema), authCtrl.resetPassword);
+router.post('/Auth/login', loginRateLimit, validate(v.auth.loginSchema), authCtrl.login);
+router.post('/Auth/register', otpSendRateLimit, validate(v.auth.registerSchema), authCtrl.register);
+router.post('/Auth/verify-email', otpVerifyRateLimit, validate(v.auth.verifyEmailSchema), authCtrl.verifyEmail);
+router.post('/Auth/resend-otp', otpSendRateLimit, validate(v.auth.emailOnlySchema), authCtrl.resendOtp);
+router.post('/Auth/forgot-password', otpSendRateLimit, validate(v.auth.emailOnlySchema), authCtrl.forgotPassword);
+router.post('/Auth/verify-reset-otp', otpVerifyRateLimit, validate(v.auth.verifyEmailSchema), authCtrl.verifyResetOtp);
+router.post('/Auth/reset-password', otpVerifyRateLimit, validate(v.auth.resetPasswordSchema), authCtrl.resetPassword);
 
 // 2. User (AdminOnly)
 router.get('/User/total', authorizePolicy('AdminOnly'), userCtrl.getUserCount);

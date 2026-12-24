@@ -38,6 +38,20 @@ exports.login = async (req, res, next) => {
     }
 
     if (!user.emailConfirmed) {
+      // Nếu vừa mới gửi OTP trong vòng 60 giây gần đây thì tái sử dụng mã cũ, tránh spam email
+      const hasRecentOtp =
+        user.otpCode &&
+        user.otpExpiresAt &&
+        user.otpExpiresAt.getTime() - Date.now() > 4 * 60 * 1000;
+
+      if (hasRecentOtp) {
+        return res.status(403).json({
+          requiresOtpVerification: true,
+          email: user.email,
+          message: 'Tài khoản chưa xác thực email. Vui lòng nhập mã OTP vừa được gửi về hộp thư của bạn.',
+        });
+      }
+
       const otp = generateOtp();
       user.otpCode = otp;
       user.otpExpiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 phút
