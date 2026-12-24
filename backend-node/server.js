@@ -11,6 +11,7 @@ const errorHandler = require('./middlewares/errorMiddleware');
 const { initSupportSocket } = require('./socket/supportSocket');
 
 const app = express();
+app.set('trust proxy', 1);
 
 // Middlewares
 app.use(cors());
@@ -28,6 +29,25 @@ app.get('/', (req, res) => {
     service: 'MobileStore Backend (Node.js + Express + MongoDB)',
     status: 'Running',
   });
+});
+
+// Chuẩn hóa URL ảnh /uploads/ cũ (localhost, IP cũ, Render...) về đúng host hiện tại
+const LEGACY_UPLOAD_HOST_RE = /https?:\/\/(?:localhost(?::\d+)?|127\.0\.0\.1(?::\d+)?|(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?|[^/"'\\]+\.onrender\.com)\/uploads\//g;
+app.use('/api', (req, res, next) => {
+  const originalJson = res.json.bind(res);
+  res.json = (data) => {
+    if (data !== undefined && data !== null) {
+      const baseUrl = `${req.protocol}://${req.get('host')}`;
+      const serialized = JSON.stringify(data).replace(
+        LEGACY_UPLOAD_HOST_RE,
+        `${baseUrl}/uploads/`
+      );
+      res.set('Content-Type', 'application/json; charset=utf-8');
+      return res.send(serialized);
+    }
+    return originalJson(data);
+  };
+  next();
 });
 
 // Mount toàn bộ API dưới /api (Express mặc định không phân biệt hoa thường cho route)
