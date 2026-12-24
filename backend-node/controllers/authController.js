@@ -32,15 +32,38 @@ exports.login = async (req, res, next) => {
       return res.status(401).json({ message: 'Email hoặc mật khẩu không chính xác.' });
     }
 
-    if (!user.emailConfirmed) {
-      return res.status(401).json({
-        message: 'Tài khoản chưa được kích hoạt. Vui lòng xác thực email trước khi đăng nhập.',
-      });
-    }
-
     const isMatch = await bcrypt.compare(password, user.passwordHash);
     if (!isMatch) {
       return res.status(401).json({ message: 'Email hoặc mật khẩu không chính xác.' });
+    }
+
+    if (!user.emailConfirmed) {
+      const otp = generateOtp();
+      user.otpCode = otp;
+      user.otpExpiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 phút
+      await user.save();
+
+      console.log(`\n[DEBUG OTP - LOGIN] >>> MÃ XÁC THỰC OTP CHO EMAIL ${user.email} LÀ: ${otp} <<<\n`);
+      const html = `
+        <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;">
+          <h2 style="color: #d70018; margin-top: 0;">Xác thực tài khoản MobileStore</h2>
+          <p>Xin chào <strong>${user.fullName}</strong>,</p>
+          <p>Tài khoản của bạn chưa hoàn tất xác thực email. Mã OTP mới của bạn là:</p>
+          <div style="font-size: 28px; font-weight: bold; letter-spacing: 6px; color: #d70018; background: #fef2f2; padding: 12px 20px; text-align: center; border-radius: 6px; margin: 16px 0;">
+            ${otp}
+          </div>
+          <p style="color: #4b5563; font-size: 14px;">Mã có hiệu lực trong vòng <strong>5 phút</strong>. Vui lòng không chia sẻ mã này cho bất kỳ ai.</p>
+        </div>
+      `;
+      const sent = await sendEmail(user.email, 'Mã xác thực OTP - MobileStore', html);
+
+      return res.status(403).json({
+        requiresOtpVerification: true,
+        email: user.email,
+        message: sent
+          ? 'Tài khoản chưa xác thực email. Hệ thống đã gửi mã OTP mới về hộp thư của bạn.'
+          : 'Tài khoản chưa xác thực email. Vui lòng nhập mã OTP mới (hoặc bấm Gửi lại mã).',
+      });
     }
 
     const token = generateToken(user);

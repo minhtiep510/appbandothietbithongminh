@@ -30,6 +30,15 @@ export default function Login() {
         window.location.href = '/';
       }
     } catch (err) {
+      if (err.response?.data?.requiresOtpVerification) {
+        navigate('/verify-otp', {
+          state: {
+            email: err.response.data.email || email.trim(),
+            notice: err.response.data.message,
+          },
+        });
+        return;
+      }
       setError(err.response?.data?.message || 'Email hoặc mật khẩu không chính xác.');
     } finally {
       setLoading(false);

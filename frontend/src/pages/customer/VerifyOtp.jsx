@@ -4,16 +4,17 @@ import api from '../../services/api';
 import '../../styles/Auth.css';
 
 export default function VerifyOtp() {
-  const [otp, setOtp] = useState(new Array(6).fill(''));
-  const [error, setError] = useState('');
-  const [msg, setMsg] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [countdown, setCountdown] = useState(60);
-  const inputRefs = useRef([]);
-
   const navigate = useNavigate();
   const location = useLocation();
   const email = location.state?.email;
+  const initialNotice = location.state?.notice || '';
+
+  const [otp, setOtp] = useState(new Array(6).fill(''));
+  const [error, setError] = useState('');
+  const [msg, setMsg] = useState(initialNotice);
+  const [loading, setLoading] = useState(false);
+  const [countdown, setCountdown] = useState(60);
+  const inputRefs = useRef([]);
 
   useEffect(() => {
     if (!email) {
