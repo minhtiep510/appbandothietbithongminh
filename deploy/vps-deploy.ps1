@@ -1,8 +1,8 @@
 param(
     [string]$VpsIp = "103.56.160.225",
     [string]$VpsUser = "root",
-    [string]$SiteUrl = "",
-    [string]$ServerName = "",
+    [string]$SiteUrl = "http://mobilestore-tiep.duckdns.org",
+    [string]$ServerName = "mobilestore-tiep.duckdns.org",
     [int]$SshPort = 22
 )
 
