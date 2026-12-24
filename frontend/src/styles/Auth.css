@@ -84,6 +84,40 @@
   .cps-auth-group input:focus {
     border-color: #1e40af; /* matches header */
   }
+
+  .cps-password-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+  }
+
+  .cps-password-wrap input {
+    width: 100%;
+    padding-right: 44px;
+  }
+
+  .cps-password-toggle {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #6b7280;
+    cursor: pointer;
+    padding: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: color 0.18s ease, background-color 0.18s ease;
+  }
+
+  .cps-password-toggle:hover {
+    color: #111827;
+    background-color: rgba(0, 0, 0, 0.05);
+  }
   
   .cps-auth-forgot {
     text-align: right;

@@ -1,12 +1,18 @@
 import React, { useState } from 'react';
-import { Key, AlertCircle, CheckCircle } from 'lucide-react';
+import { Key, AlertCircle, CheckCircle, Eye, EyeOff } from 'lucide-react';
 import api from '../../services/api';
+import '../../styles/Auth.css';
 
 export default function ChangePassword() {
   const [passwordData, setPasswordData] = useState({
     oldPassword: '',
     newPassword: '',
     confirmPassword: ''
+  });
+  const [showPwd, setShowPwd] = useState({
+    old: false,
+    next: false,
+    confirm: false
   });
   const [pwdStatus, setPwdStatus] = useState({ type: '', message: '' });
   const [isChangingPwd, setIsChangingPwd] = useState(false);
@@ -67,41 +73,71 @@ export default function ChangePassword() {
       <form onSubmit={submitChangePassword} style={{ maxWidth: '500px' }}>
         <div style={{ marginBottom: '20px' }}>
           <label style={{ display: 'block', marginBottom: '8px', fontWeight: 600, color: 'var(--cps-text)' }}>Mật khẩu hiện tại</label>
-          <input 
-            type="password" 
-            name="oldPassword"
-            value={passwordData.oldPassword}
-            onChange={handlePwdChange}
-            required
-            style={{ width: '100%', padding: '12px 15px', borderRadius: '8px', border: '1px solid var(--cps-border)', outline: 'none' }}
-            placeholder="Nhập mật khẩu hiện tại"
-          />
+          <div className="cps-password-wrap">
+            <input 
+              type={showPwd.old ? 'text' : 'password'} 
+              name="oldPassword"
+              value={passwordData.oldPassword}
+              onChange={handlePwdChange}
+              required
+              style={{ width: '100%', padding: '12px 44px 12px 15px', borderRadius: '8px', border: '1px solid var(--cps-border)', outline: 'none' }}
+              placeholder="Nhập mật khẩu hiện tại"
+            />
+            <button
+              type="button"
+              className="cps-password-toggle"
+              onClick={() => setShowPwd(prev => ({ ...prev, old: !prev.old }))}
+              aria-label={showPwd.old ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+            >
+              {showPwd.old ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
         </div>
         
         <div style={{ marginBottom: '20px' }}>
           <label style={{ display: 'block', marginBottom: '8px', fontWeight: 600, color: 'var(--cps-text)' }}>Mật khẩu mới</label>
-          <input 
-            type="password" 
-            name="newPassword"
-            value={passwordData.newPassword}
-            onChange={handlePwdChange}
-            required
-            style={{ width: '100%', padding: '12px 15px', borderRadius: '8px', border: '1px solid var(--cps-border)', outline: 'none' }}
-            placeholder="Nhập mật khẩu mới"
-          />
+          <div className="cps-password-wrap">
+            <input 
+              type={showPwd.next ? 'text' : 'password'} 
+              name="newPassword"
+              value={passwordData.newPassword}
+              onChange={handlePwdChange}
+              required
+              style={{ width: '100%', padding: '12px 44px 12px 15px', borderRadius: '8px', border: '1px solid var(--cps-border)', outline: 'none' }}
+              placeholder="Nhập mật khẩu mới"
+            />
+            <button
+              type="button"
+              className="cps-password-toggle"
+              onClick={() => setShowPwd(prev => ({ ...prev, next: !prev.next }))}
+              aria-label={showPwd.next ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+            >
+              {showPwd.next ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
         </div>
 
         <div style={{ marginBottom: '25px' }}>
           <label style={{ display: 'block', marginBottom: '8px', fontWeight: 600, color: 'var(--cps-text)' }}>Xác nhận mật khẩu</label>
-          <input 
-            type="password" 
-            name="confirmPassword"
-            value={passwordData.confirmPassword}
-            onChange={handlePwdChange}
-            required
-            style={{ width: '100%', padding: '12px 15px', borderRadius: '8px', border: '1px solid var(--cps-border)', outline: 'none' }}
-            placeholder="Nhập lại mật khẩu mới"
-          />
+          <div className="cps-password-wrap">
+            <input 
+              type={showPwd.confirm ? 'text' : 'password'} 
+              name="confirmPassword"
+              value={passwordData.confirmPassword}
+              onChange={handlePwdChange}
+              required
+              style={{ width: '100%', padding: '12px 44px 12px 15px', borderRadius: '8px', border: '1px solid var(--cps-border)', outline: 'none' }}
+              placeholder="Nhập lại mật khẩu mới"
+            />
+            <button
+              type="button"
+              className="cps-password-toggle"
+              onClick={() => setShowPwd(prev => ({ ...prev, confirm: !prev.confirm }))}
+              aria-label={showPwd.confirm ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+            >
+              {showPwd.confirm ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
         </div>
 
         <button 
