@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const path = require('path');
 const dotenv = require('dotenv');
 const Order = require('../models/Order');
@@ -34,14 +35,39 @@ const markOrderAsPaid = async (order, sourceLabel = 'SEPAY') => {
   return order;
 };
 
+const verifyWebhookApiKey = (req) => {
+  const expectedKey = (process.env.SEPAY_WEBHOOK_API_KEY || '').trim();
+  if (!expectedKey) return true; // Nếu chưa bật key trong .env thì giữ tương thích
+
+  const authHeader = String(req.headers.authorization || req.headers['x-api-key'] || '').trim();
+  if (!authHeader) return false;
+
+  // SePay gửi chuẩn: "Authorization: Apikey <API_KEY>"
+  const providedKey = authHeader.replace(/^(?:Apikey|Bearer)\s+/i, '').trim();
+  if (!providedKey) return false;
+
+  const expectedBuf = Buffer.from(expectedKey, 'utf8');
+  const providedBuf = Buffer.from(providedKey, 'utf8');
+  if (expectedBuf.length !== providedBuf.length) return false;
+
+  return crypto.timingSafeEqual(expectedBuf, providedBuf);
+};
+
 exports.handleWebhook = async (req, res, next) => {
   try {
+    // 1. Xác thực API Key từ SePay để chống giả mạo Webhook thanh toán 0đ
+    if (!verifyWebhookApiKey(req)) {
+      console.warn('[SEPAY WEBHOOK BLOCKED]: Sai hoặc thiếu Authorization Apikey!');
+      return res.status(401).json({ success: false, message: 'Unauthorized Webhook' });
+    }
+
     const dto = req.body;
     if (!dto) {
       return res.status(400).json({ success: false, message: 'Payload trống' });
     }
 
-    console.log(`[SEPAY WEBHOOK]: Số tiền = ${dto.transferAmount}, Nội dung = ${dto.content}`);
+    const transferAmount = Number(dto.transferAmount || 0);
+    console.log(`[SEPAY WEBHOOK]: Số tiền = ${transferAmount}, Nội dung = ${dto.content}`);
 
     if (dto.transferType && dto.transferType.toLowerCase() !== 'in') {
       return res.json({ success: true, message: 'Bỏ qua giao dịch tiền ra' });
@@ -62,6 +88,18 @@ exports.handleWebhook = async (req, res, next) => {
 
     if (order.paymentStatus === 'Paid') {
       return res.json({ success: true, message: 'Đơn hàng đã được thanh toán trước đó' });
+    }
+
+    // 2. Bắt buộc số tiền chuyển thực tế >= tổng tiền đơn hàng
+    const expectedAmount = Number(order.totalAmount || 0);
+    if (transferAmount < expectedAmount) {
+      console.warn(
+        `[SEPAY WEBHOOK UNDERPAID]: Đơn #${order.orderNumber} cần ${expectedAmount}đ nhưng chỉ nhận ${transferAmount}đ — KHÔNG duyệt tự động.`
+      );
+      return res.json({
+        success: false,
+        message: `Số tiền thanh toán (${transferAmount}đ) nhỏ hơn tổng đơn hàng (${expectedAmount}đ).`,
+      });
     }
 
     await markOrderAsPaid(order, 'SEPAY WEBHOOK');

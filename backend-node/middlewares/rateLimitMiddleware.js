@@ -1,4 +1,4 @@
-// In-memory Rate Limiter & OTP Cooldown Middleware (zero external dependencies)
+z// In-memory Rate Limiter & OTP Cooldown Middleware (zero external dependencies)
 
 const buckets = new Map();
 
@@ -111,14 +111,24 @@ const otpVerifyRateLimit = (req, res, next) => {
 };
 
 /**
- * Chống brute-force đăng nhập trên /Auth/login:
+ * Chống brute-force & password spraying đăng nhập trên /Auth/login:
  * - Tối đa 15 lần / 15 phút cho mỗi cặp IP + email
+ * - Tối đa 30 lần / 15 phút cho mỗi IP (chống dò nhiều email)
  */
 const loginRateLimit = (req, res, next) => {
   const ip = getClientIp(req);
   const email = getNormalizedEmail(req) || 'no_email';
-  const hit = hitCounter(`login:${ip}:${email}`, 15 * 60 * 1000);
 
+  const ipHit = hitCounter(`login_ip:${ip}`, 15 * 60 * 1000);
+  if (ipHit.count > 30) {
+    res.set('Retry-After', String(ipHit.retryAfterSec));
+    return res.status(429).json({
+      message: 'Thiết bị của bạn đã gửi quá nhiều yêu cầu đăng nhập. Vui lòng thử lại sau 15 phút.',
+      retryAfter: ipHit.retryAfterSec,
+    });
+  }
+
+  const hit = hitCounter(`login:${ip}:${email}`, 15 * 60 * 1000);
   if (hit.count > 15) {
     res.set('Retry-After', String(hit.retryAfterSec));
     return res.status(429).json({
@@ -130,8 +140,49 @@ const loginRateLimit = (req, res, next) => {
   return next();
 };
 
+/**
+ * Chống spam tạo đơn hàng (/Order/checkout):
+ * - Tối đa 10 lần đặt hàng / 10 phút cho mỗi IP/tài khoản
+ */
+const checkoutRateLimit = (req, res, next) => {
+  const ip = getClientIp(req);
+  const userKey = req.user?.id || ip;
+  const hit = hitCounter(`checkout:${userKey}`, 10 * 60 * 1000);
+
+  if (hit.count > 10) {
+    res.set('Retry-After', String(hit.retryAfterSec));
+    return res.status(429).json({
+      message: 'Bạn thao tác đặt hàng quá nhanh. Vui lòng thử lại sau ít phút.',
+      retryAfter: hit.retryAfterSec,
+    });
+  }
+
+  return next();
+};
+
+/**
+ * Chống flood endpoint kiểm tra trạng thái thanh toán (/Sepay/check-status/:orderId):
+ * - Tối đa 60 lần / phút / IP (đủ cho polling mỗi 2s của VietQR, chặn spam flood)
+ */
+const paymentCheckRateLimit = (req, res, next) => {
+  const ip = getClientIp(req);
+  const hit = hitCounter(`pay_check:${ip}`, 60 * 1000);
+
+  if (hit.count > 60) {
+    res.set('Retry-After', String(hit.retryAfterSec));
+    return res.status(429).json({
+      message: 'Quá nhiều yêu cầu kiểm tra thanh toán. Vui lòng thử lại sau ít giây.',
+      retryAfter: hit.retryAfterSec,
+    });
+  }
+
+  return next();
+};
+
 module.exports = {
   otpSendRateLimit,
   otpVerifyRateLimit,
   loginRateLimit,
+  checkoutRateLimit,
+  paymentCheckRateLimit,
 };

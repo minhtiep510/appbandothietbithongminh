@@ -2,7 +2,13 @@ const express = require('express');
 const router = express.Router();
 
 const { verifyToken, authorizePolicy } = require('../middlewares/authMiddleware');
-const { otpSendRateLimit, otpVerifyRateLimit, loginRateLimit } = require('../middlewares/rateLimitMiddleware');
+const {
+  otpSendRateLimit,
+  otpVerifyRateLimit,
+  loginRateLimit,
+  checkoutRateLimit,
+  paymentCheckRateLimit,
+} = require('../middlewares/rateLimitMiddleware');
 const upload = require('../middlewares/uploadMiddleware');
 const validate = require('../middlewares/validateMiddleware');
 const v = require('../validations');
@@ -151,6 +157,7 @@ router.get(
 router.post(
   '/Order/checkout',
   authorizePolicy('UserOrAdmin'),
+  checkoutRateLimit,
   validate({ body: v.order.checkoutSchema }),
   orderCtrl.checkout
 );
@@ -237,7 +244,12 @@ router.get('/Dashboard/category-revenue', authorizePolicy('AdminOnly'), dashboar
 
 // 11. SePay Webhook
 router.post('/Sepay/webhook', validate({ body: v.dashboard.sepayWebhookSchema }), sepayCtrl.handleWebhook);
-router.get('/Sepay/check-status/:orderId', validate({ params: v.common.sepayOrderIdParam }), sepayCtrl.checkPaymentStatus);
+router.get(
+  '/Sepay/check-status/:orderId',
+  paymentCheckRateLimit,
+  validate({ params: v.common.sepayOrderIdParam }),
+  sepayCtrl.checkPaymentStatus
+);
 
 // 12. Upload (StaffOrAdmin)
 router.post('/Upload', authorizePolicy('StaffOrAdmin'), upload.single('file'), uploadCtrl.uploadImage);
