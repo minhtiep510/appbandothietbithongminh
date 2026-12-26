@@ -1,4 +1,4 @@
-z// In-memory Rate Limiter & OTP Cooldown Middleware (zero external dependencies)
+// In-memory Rate Limiter & OTP Cooldown Middleware (zero external dependencies)
 
 const buckets = new Map();
 

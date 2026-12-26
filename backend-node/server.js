@@ -9,6 +9,7 @@ const connectDB = require('./config/db');
 const apiRoutes = require('./routes');
 const errorHandler = require('./middlewares/errorMiddleware');
 const { initSupportSocket } = require('./socket/supportSocket');
+const { startOrderExpirationJob } = require('./utils/orderExpirationJob');
 
 const app = express();
 app.set('trust proxy', 1);
@@ -61,6 +62,7 @@ const server = http.createServer(app);
 initSupportSocket(server);
 
 connectDB().then(() => {
+  startOrderExpirationJob();
   server.listen(PORT, () => {
     console.log(`[Server] MobileStore Node.js API đang chạy tại http://localhost:${PORT}`);
   });

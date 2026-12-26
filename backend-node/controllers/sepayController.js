@@ -5,6 +5,7 @@ const Order = require('../models/Order');
 const User = require('../models/User');
 const { isValidObjectId, syncUserLoyalty } = require('../utils/helpers');
 const { sendOrderStatusUpdateEmail } = require('../utils/emailService');
+const { EXPIRE_MINUTES } = require('../utils/orderExpirationJob');
 
 const markOrderAsPaid = async (order, sourceLabel = 'SEPAY') => {
   if (order.paymentStatus === 'Paid') return order;
@@ -167,15 +168,21 @@ exports.checkPaymentStatus = async (req, res, next) => {
       return res.status(404).json({ message: 'Không tìm thấy đơn hàng' });
     }
 
-    if (order.paymentStatus !== 'Paid') {
+    if (order.paymentStatus !== 'Paid' && (order.status || '').toLowerCase() !== 'cancelled') {
       await verifyViaSepayApi(order);
     }
+
+    const orderDateMs = order.orderDate ? new Date(order.orderDate).getTime() : Date.now();
+    const expiresAt = new Date(orderDateMs + EXPIRE_MINUTES * 60 * 1000).toISOString();
 
     return res.json({
       orderId: order.orderNumber || order._id.toString(),
       isPaid: order.paymentStatus === 'Paid',
+      isCancelled: (order.status || '').toLowerCase() === 'cancelled',
       paymentStatus: order.paymentStatus,
       status: order.status,
+      expiresAt,
+      expireMinutes: EXPIRE_MINUTES,
     });
   } catch (err) {
     next(err);
