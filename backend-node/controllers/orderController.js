@@ -377,6 +377,17 @@ exports.checkout = async (req, res, next) => {
       if (couponDoc.usageLimit > 0 && couponDoc.timesUsed >= couponDoc.usageLimit) {
         return res.status(400).json({ message: 'Mã giảm giá đã hết lượt sử dụng.' });
       }
+      // Mỗi tài khoản chỉ được dùng mỗi mã giảm giá 1 lần (trừ trường hợp đơn trước đã hủy)
+      const alreadyUsedCoupon = await Order.exists({
+        userId: req.user.id,
+        status: { $ne: 'cancelled' },
+        $or: [{ couponId: couponDoc._id }, { couponCode: couponDoc.code }],
+      });
+      if (alreadyUsedCoupon) {
+        return res.status(400).json({
+          message: 'Bạn đã sử dụng mã giảm giá này trước đó. Mỗi tài khoản chỉ được dùng 1 lần.',
+        });
+      }
       if (couponDoc.minimumOrderAmount > 0 && subTotal < couponDoc.minimumOrderAmount) {
         return res.status(400).json({
           message: `Đơn hàng tối thiểu phải từ ${couponDoc.minimumOrderAmount.toLocaleString('vi-VN')} đ để dùng mã này.`,
@@ -478,6 +489,14 @@ exports.cancelOrder = async (req, res, next) => {
       await Product.updateOne(
         { _id: item.productId, 'variants._id': item.productVariantId },
         { $inc: { 'variants.$.stockQuantity': item.quantity } }
+      );
+    }
+
+    // Hoàn lại 1 lượt sử dụng Coupon nếu đơn đã áp mã bị hủy
+    if (order.couponId) {
+      await Coupon.updateOne(
+        { _id: order.couponId, timesUsed: { $gt: 0 } },
+        { $inc: { timesUsed: -1 } }
       );
     }
 

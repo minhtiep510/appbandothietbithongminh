@@ -1,4 +1,5 @@
 const Coupon = require('../models/Coupon');
+const Order = require('../models/Order');
 const { isValidObjectId, syncUserLoyalty, RANK_LEVEL_MAP, LOYALTY_TIERS } = require('../utils/helpers');
 
 const getTierLabel = (code) => LOYALTY_TIERS.find((t) => t.code === code)?.label || code;
@@ -102,6 +103,18 @@ exports.applyCoupon = async (req, res, next) => {
     }
     if (coupon.usageLimit > 0 && coupon.timesUsed >= coupon.usageLimit) {
       return res.status(400).json({ message: 'Mã giảm giá đã hết lượt sử dụng' });
+    }
+
+    // Mỗi tài khoản chỉ được sử dụng mỗi mã giảm giá 1 lần (không tính đơn đã hủy)
+    const alreadyUsed = await Order.exists({
+      userId: req.user.id,
+      status: { $ne: 'cancelled' },
+      $or: [{ couponId: coupon._id }, { couponCode: coupon.code }],
+    });
+    if (alreadyUsed) {
+      return res.status(400).json({
+        message: 'Bạn đã sử dụng mã giảm giá đã sử dụng.',
+      });
     }
     if (coupon.minimumOrderAmount > 0 && Number(orderAmount) < coupon.minimumOrderAmount) {
       return res.status(400).json({
